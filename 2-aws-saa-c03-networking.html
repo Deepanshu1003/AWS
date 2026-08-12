@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AWS SAA-C03 — Networking Master Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --navy-900: #0D1B2A;
+  --navy-800: #162232;
+  --navy-700: #1E3045;
+  --navy-600: #2B4260;
+  --orange:   #FF9900;
+  --orange-lt: #FFB84D;
+  --orange-glow: rgba(255,153,0,0.10);
+  --orange-glow2: rgba(255,153,0,0.18);
+  --text-1: #EEF2F7;
+  --text-2: #8AA8C4;
+  --text-3: #4D6A84;
+  --green:  #3DC97C;
+  --red:    #E84040;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--navy-900);color:var(--text-1);font-family:'Inter',sans-serif;line-height:1.65;font-size:15px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--navy-900)}
+::-webkit-scrollbar-thumb{background:var(--navy-600);border-radius:3px}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(13,27,42,0.97);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--navy-700);
+  display:flex;align-items:center;
+  padding:0 2rem;
+  height:54px;
+}
+.nav-brand{
+  font-family:'Outfit',sans-serif;font-weight:800;font-size:1rem;
+  color:var(--orange);text-decoration:none;
+  letter-spacing:.03em;white-space:nowrap;
+  padding-right:1.5rem;border-right:1px solid var(--navy-700);margin-right:1rem;
+}
+.nav-brand span{font-weight:400;color:var(--text-2);font-size:.85rem}
+.nav-links{display:flex;overflow-x:auto;gap:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{
+  font-family:'Inter',sans-serif;font-size:.75rem;font-weight:600;
+  color:var(--text-2);text-decoration:none;
+  padding:.5rem 1rem;
+  border-bottom:2px solid transparent;
+  letter-spacing:.06em;text-transform:uppercase;
+  transition:color .2s,border-color .2s;white-space:nowrap;
+}
+.nav-links a:hover{color:var(--orange);border-bottom-color:var(--orange)}
+
+/* ── HERO ── */
+.hero{
+  padding:5.5rem 2rem 4.5rem;
+  text-align:center;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(255,153,0,.10) 0%, transparent 70%),
+    linear-gradient(180deg, #0D1B2A 0%, #111f30 100%);
+  border-bottom:1px solid var(--navy-700);
+}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--orange);margin-bottom:1.25rem;
+  display:inline-flex;align-items:center;gap:.6rem;
+}
+.eyebrow::before,.eyebrow::after{content:'';flex:1;height:1px;background:var(--navy-700);width:40px}
+.hero h1{
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(2.2rem,6vw,4rem);
+  font-weight:800;line-height:1.08;
+  letter-spacing:-.02em;
+  margin-bottom:1rem;
+}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{color:var(--text-2);font-size:1.05rem;max-width:580px;margin:0 auto 2rem}
+.badges{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.badge{
+  background:var(--navy-800);border:1px solid var(--navy-700);
+  border-radius:20px;padding:.3rem .9rem;
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-2);
+}
+.badge b{color:var(--orange-lt)}
+
+/* ── SECTION SHELL ── */
+.sec{padding:4.5rem 2rem;max-width:1160px;margin:0 auto}
+.sec-hdr{margin-bottom:2.25rem}
+.sec-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--orange);margin-bottom:.45rem;
+}
+.sec-hdr h2{
+  font-family:'Outfit',sans-serif;font-weight:700;
+  font-size:clamp(1.4rem,3vw,1.9rem);color:var(--text-1);
+}
+.sec-hdr p{color:var(--text-2);margin-top:.4rem;font-size:.92rem}
+.section-divider{border:none;border-top:1px solid var(--navy-700)}
+
+/* ── DOMAIN CARDS ── */
+.domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+.dcard{
+  background:var(--navy-800);border:1px solid var(--navy-700);
+  border-radius:14px;padding:1.6rem 1.4rem;
+  border-top:3px solid var(--orange);
+  transition:transform .22s,box-shadow .22s;
+}
+.dcard:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(255,153,0,.12)}
+.dcard-num{
+  font-family:'Outfit',sans-serif;font-size:2.4rem;font-weight:800;
+  color:var(--orange);opacity:.25;line-height:1;
+}
+.dcard h3{font-family:'Outfit',sans-serif;font-weight:700;font-size:.95rem;margin:.45rem 0 .2rem;color:var(--text-1)}
+.dcard-pct{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--orange-lt);font-weight:600;margin-bottom:.65rem}
+.dcard p{font-size:.82rem;color:var(--text-2);line-height:1.55}
+
+/* ── TABS ── */
+.tabs{display:flex;border-bottom:1px solid var(--navy-700);margin-bottom:1.75rem;flex-wrap:wrap;gap:0}
+.tab-btn{
+  background:none;border:none;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-weight:600;font-size:.82rem;
+  color:var(--text-2);padding:.7rem 1.2rem;
+  border-bottom:2px solid transparent;
+  letter-spacing:.02em;transition:color .2s,border-color .2s;white-space:nowrap;
+}
+.tab-btn:hover{color:var(--orange-lt)}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--navy-700);margin-bottom:1.5rem}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+thead th{
+  background:var(--navy-700);
+  font-family:'JetBrains Mono',monospace;font-size:.68rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--orange);
+  padding:.85rem 1.1rem;text-align:left;font-weight:600;
+}
+tbody td{padding:.8rem 1.1rem;border-bottom:1px solid var(--navy-700);color:var(--text-1);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--orange-glow2)}
+em.hl{font-style:normal;color:var(--orange-lt);font-weight:600}
+code{
+  font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  background:var(--navy-700);padding:.12em .4em;
+  border-radius:4px;color:var(--orange-lt);
+}
+.yes{color:var(--green);font-weight:600}
+.no{color:var(--red);font-weight:600}
+
+/* ── COMPARISON GRID ── */
+.cmp-grid{display:grid;grid-template-columns:1fr;gap:2.5rem}
+.cmp-block h3{
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:.95rem;
+  color:var(--orange);margin-bottom:.75rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.cmp-block h3::before{content:'▶';font-size:.6rem;color:var(--orange-lt)}
+
+/* ── QUIZ ── */
+#quiz-wrap{max-width:780px;margin:0 auto}
+.qhdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem}
+.q-prog-txt{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--text-2)}
+.q-score-pill{
+  font-family:'JetBrains Mono',monospace;font-size:.8rem;
+  background:var(--navy-800);border:1px solid var(--navy-700);
+  padding:.25rem .9rem;border-radius:20px;color:var(--orange);
+}
+.pbar-bg{height:5px;background:var(--navy-700);border-radius:3px;margin-bottom:1.75rem;overflow:hidden}
+.pbar-fg{height:100%;background:var(--orange);border-radius:3px;transition:width .4s ease}
+
+/* Quiz card */
+.q-card{
+  background:var(--navy-800);border:1px solid var(--navy-700);
+  border-radius:16px;padding:2rem 1.75rem;
+}
+.q-domain-tag{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--orange);margin-bottom:1rem;
+}
+.q-text{
+  font-family:'Outfit',sans-serif;font-size:1.08rem;font-weight:600;
+  color:var(--text-1);line-height:1.5;margin-bottom:1.6rem;
+}
+.q-opts{display:flex;flex-direction:column;gap:.65rem}
+.q-opt{
+  background:var(--navy-700);border:1px solid transparent;
+  border-radius:10px;padding:.85rem 1.1rem;
+  color:var(--text-1);font-size:.88rem;
+  cursor:pointer;text-align:left;
+  transition:border-color .18s,background .18s;
+  display:flex;align-items:flex-start;gap:.75rem;
+  font-family:'Inter',sans-serif;
+}
+.q-opt:hover:not(:disabled){
+  border-color:var(--orange);
+  background:var(--orange-glow);
+}
+.opt-ltr{
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;
+  color:var(--orange);background:var(--navy-900);
+  border-radius:4px;padding:.1em .45em;flex-shrink:0;margin-top:2px;
+}
+.q-opt.correct{background:rgba(61,201,124,.1);border-color:var(--green)}
+.q-opt.correct .opt-ltr{color:var(--green);background:rgba(61,201,124,.15)}
+.q-opt.wrong{background:rgba(232,64,64,.08);border-color:var(--red);color:var(--text-2)}
+.q-opt.wrong .opt-ltr{color:var(--red);background:rgba(232,64,64,.12)}
+.q-opt:disabled{cursor:not-allowed}
+
+/* Explanation */
+.q-expl{
+  display:none;
+  margin-top:1.1rem;padding:.9rem 1.1rem;
+  background:var(--navy-900);border-left:3px solid var(--orange);
+  border-radius:0 8px 8px 0;
+  font-size:.85rem;color:var(--text-2);line-height:1.6;
+}
+.q-expl.show{display:block}
+.q-expl strong{color:var(--orange-lt)}
+
+/* Next button */
+.q-next{
+  display:none;
+  margin-top:1.35rem;
+  background:var(--orange);color:var(--navy-900);
+  border:none;border-radius:8px;padding:.7rem 2rem;
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:.92rem;
+  cursor:pointer;transition:background .2s;
+}
+.q-next:hover{background:var(--orange-lt)}
+.q-next.show{display:inline-block}
+
+/* Results */
+.q-results{
+  display:none;
+  text-align:center;padding:3.5rem 2rem;
+  background:var(--navy-800);border:1px solid var(--navy-700);
+  border-radius:16px;
+}
+.q-results.show{display:block}
+.r-big{
+  font-family:'Outfit',sans-serif;font-size:5.5rem;font-weight:800;
+  color:var(--orange);line-height:1;
+}
+.r-of{color:var(--text-2);font-size:.85rem;margin:.25rem 0 .5rem}
+.r-pct{
+  font-family:'JetBrains Mono',monospace;font-size:1.2rem;
+  color:var(--orange-lt);margin-bottom:1.5rem;
+}
+.r-msg{font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:700;color:var(--text-1);margin-bottom:.4rem}
+.r-sub{color:var(--text-2);font-size:.9rem;max-width:440px;margin:0 auto 2rem}
+.r-restart{
+  background:var(--orange);color:var(--navy-900);
+  border:none;border-radius:8px;padding:.75rem 2.5rem;
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:.95rem;
+  cursor:pointer;transition:background .2s;
+}
+.r-restart:hover{background:var(--orange-lt)}
+
+/* ── FOOTER ── */
+footer{
+  border-top:1px solid var(--navy-700);
+  padding:1.75rem;text-align:center;
+  color:var(--text-3);font-size:.78rem;
+}
+footer span{color:var(--orange)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .sec{padding:3rem 1rem}
+  .hero{padding:3.5rem 1rem 3rem}
+  nav{padding:0 1rem}
+  .q-card{padding:1.25rem 1rem}
+  .hero h1{letter-spacing:-.01em}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav>
+  <a class="nav-brand" href="#">⬡ AWS Net <span>SAA-C03</span></a>
+  <div class="nav-links">
+    <a href="#domains">Domains</a>
+    <a href="#details">Details</a>
+    <a href="#comparisons">Comparisons</a>
+    <a href="#quiz">Quiz ×30</a>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<div class="hero">
+  <div class="eyebrow">AWS Certified Solutions Architect Associate — SAA-C03</div>
+  <h1>Networking<br/><em>Master Guide</em></h1>
+  <p class="hero-sub">Every networking topic across all 4 exam domains, 9 side-by-side comparisons, and 30 interactive exam questions with instant feedback.</p>
+  <div class="badges">
+    <div class="badge">Domains <b>× 4</b></div>
+    <div class="badge">Topics <b>× 40+</b></div>
+    <div class="badge">Comparisons <b>× 9</b></div>
+    <div class="badge">Quiz Questions <b>× 30</b></div>
+    <div class="badge">Instant <b>Feedback</b></div>
+  </div>
+</div>
+
+<!-- ═══════════ DOMAIN OVERVIEW ═══════════ -->
+<section id="domains" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Exam Blueprint</div>
+    <h2>How Networking Maps Across All 4 Domains</h2>
+    <p>Networking isn't one domain — it appears in all four. Recognise which lens each question is testing.</p>
+  </div>
+  <div class="domain-grid">
+    <div class="dcard">
+      <div class="dcard-num">01</div>
+      <h3>Design Secure Architectures</h3>
+      <div class="dcard-pct">30% of exam</div>
+      <p>Security Groups, NACLs, VPC design, VPC Flow Logs, WAF, Shield, PrivateLink, Site-to-Site VPN encryption, Session Manager, Network Firewall, bastion hosts.</p>
+    </div>
+    <div class="dcard">
+      <div class="dcard-num">02</div>
+      <h3>Design Resilient Architectures</h3>
+      <div class="dcard-pct">26% of exam</div>
+      <p>Multi-AZ subnets, ELB health checks, Route 53 failover, Transit Gateway HA, dual VPN tunnels, Direct Connect resiliency patterns, per-AZ NAT Gateways.</p>
+    </div>
+    <div class="dcard">
+      <div class="dcard-num">03</div>
+      <h3>Design High-Performing Architectures</h3>
+      <div class="dcard-pct">24% of exam</div>
+      <p>CloudFront CDN, Global Accelerator, NLB extreme throughput, Enhanced Networking (ENA/SR-IOV), placement groups, Route 53 latency routing, S3 Transfer Acceleration.</p>
+    </div>
+    <div class="dcard">
+      <div class="dcard-num">04</div>
+      <h3>Design Cost-Optimized Architectures</h3>
+      <div class="dcard-pct">20% of exam</div>
+      <p>NAT Gateway vs NAT Instance, free Gateway Endpoints for S3/DynamoDB, data transfer pricing tiers, VPN vs DX cost models, idle Elastic IP charges.</p>
+    </div>
+  </div>
+</section>
+<hr class="section-divider"/>
+
+<!-- ═══════════ DOMAIN DETAILS (TABS) ═══════════ -->
+<section id="details" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Domain Deep Dive</div>
+    <h2>Networking Topics by Domain</h2>
+    <p>Select a domain to explore the key networking services, rules, and exam traps that fall under it.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="tab(event,'d1')">Domain 1 — Secure</button>
+    <button class="tab-btn" onclick="tab(event,'d2')">Domain 2 — Resilient</button>
+    <button class="tab-btn" onclick="tab(event,'d3')">Domain 3 — Performance</button>
+    <button class="tab-btn" onclick="tab(event,'d4')">Domain 4 — Cost</button>
+  </div>
+
+  <!-- D1 -->
+  <div class="tab-panel active" id="d1">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">VPC Design</em></td><td>Public subnet = route to IGW. Private subnet = no IGW route (uses NAT). Isolated subnet = no route anywhere (ideal for databases). Max 5 CIDRs per VPC; /16 to /28 block size.</td></tr>
+        <tr><td><em class="hl">Security Groups</em></td><td>Stateful, instance-level (ENI), allow-only rules, all rules evaluated simultaneously. Default: deny all inbound, allow all outbound. Can reference other SGs.</td></tr>
+        <tr><td><em class="hl">Network ACLs</em></td><td>Stateless, subnet-level, allow AND deny rules, processed in ascending numeric order — first match wins. A custom NACL defaults to deny all. Must allow both request and response directions.</td></tr>
+        <tr><td><em class="hl">VPC Flow Logs</em></td><td>Captures IP traffic metadata (not payload content). Sent to CloudWatch Logs or S3. Used for auditing access, troubleshooting blocked traffic, security forensics.</td></tr>
+        <tr><td><em class="hl">AWS WAF</em></td><td>Layer 7 filtering: SQL injection, XSS, IP blocking, rate limiting, bot control. Attaches to ALB, CloudFront, or API Gateway. Uses Web ACLs with rules and rule groups.</td></tr>
+        <tr><td><em class="hl">AWS Shield</em></td><td>Standard = free, automatic DDoS protection at L3/L4 for all AWS customers. Advanced = paid, adds L7 protection, 24/7 DRT team access, and cost protection for DDoS-caused bill spikes.</td></tr>
+        <tr><td><em class="hl">PrivateLink (Interface Endpoint)</em></td><td>Keeps traffic off the public internet when accessing AWS services or partner SaaS. Deploys an ENI with a private IP in your subnet. Supports Security Groups. Costs per-hour + per-GB.</td></tr>
+        <tr><td><em class="hl">VPN Encryption</em></td><td>Site-to-Site VPN uses IPsec — encrypted by default. Direct Connect is private but NOT encrypted by default. Add VPN-over-DX for encryption on a DX connection.</td></tr>
+        <tr><td><em class="hl">Session Manager vs Bastion</em></td><td>Bastion = EC2 in public subnet, requires SSH port 22 open. Session Manager = no bastion, no open inbound port, shell access via SSM agent communicating outbound. Session Manager is the secure exam-preferred answer.</td></tr>
+        <tr><td><em class="hl">AWS Network Firewall</em></td><td>Managed VPC-level stateful firewall. Supports domain filtering, IP reputation lists, and IPS/IDS rules. Deployed in dedicated firewall subnets; traffic routed through it using Gateway Load Balancer-like integration.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- D2 -->
+  <div class="tab-panel" id="d2">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">Multi-AZ Subnet Design</em></td><td>Always deploy subnets in ≥ 2 AZs. NAT Gateways are AZ-scoped — if only one exists and that AZ fails, private subnets in other AZs lose internet access.</td></tr>
+        <tr><td><em class="hl">Elastic Load Balancing</em></td><td>Distributes traffic across AZs; built-in health checks remove unhealthy targets; cross-zone load balancing distributes evenly. Integrates with Auto Scaling for HA.</td></tr>
+        <tr><td><em class="hl">Route 53 Health Checks + Failover</em></td><td>Monitor endpoint health; used with Failover routing for DNS-level active-passive DR. Secondary record activated automatically when primary health check fails.</td></tr>
+        <tr><td><em class="hl">Transit Gateway HA</em></td><td>Hub-and-spoke connecting multiple VPCs, accounts, and on-prem. Supports redundant VPN attachments; inter-region TGW peering for cross-region HA architectures.</td></tr>
+        <tr><td><em class="hl">VPN Tunnel Redundancy</em></td><td>Each Site-to-Site VPN connection includes 2 tunnels across 2 separate AWS endpoints. Both should be active to avoid single point of failure.</td></tr>
+        <tr><td><em class="hl">Direct Connect Resiliency</em></td><td>Two DX connections at different locations = high resiliency. DX + Site-to-Site VPN as fallback = common exam pattern (DX primary, VPN backup via BGP failover).</td></tr>
+        <tr><td><em class="hl">Multi-Region DR Patterns</em></td><td>Backup/Restore → Pilot Light → Warm Standby → Multi-Site Active/Active. Route 53 + CloudFront + cross-region replication supports all patterns. Global Accelerator gives sub-30 second failover.</td></tr>
+        <tr><td><em class="hl">Per-AZ NAT Gateway</em></td><td>Deploy one NAT Gateway per AZ. Each AZ's private subnet route table points to the NAT in that same AZ. This isolates AZ failures and provides true HA for outbound internet traffic.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- D3 -->
+  <div class="tab-panel" id="d3">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">CloudFront (CDN)</em></td><td>400+ edge locations cache static and dynamic content. Reduces latency and origin load. Supports signed URLs/cookies (private content). Integrates with S3 via Origin Access Control (OAC). Custom origins supported.</td></tr>
+        <tr><td><em class="hl">Global Accelerator</em></td><td>2 static Anycast IPs route traffic over the AWS private global network to the nearest healthy endpoint. No caching. Near-instant failover (seconds, not DNS TTL). Best for TCP/UDP, gaming, VoIP, IoT.</td></tr>
+        <tr><td><em class="hl">Network Load Balancer</em></td><td>Layer 4 (TCP/UDP/TLS). Millions of RPS, microsecond latency. Supports Elastic IPs per AZ — enables IP whitelisting at client firewalls. TLS termination at NLB level.</td></tr>
+        <tr><td><em class="hl">Enhanced Networking (ENA)</em></td><td>Elastic Network Adapter uses SR-IOV to bypass hypervisor for network I/O. Delivers up to 100 Gbps bandwidth, lower latency, lower CPU utilization, and less jitter — at no additional cost.</td></tr>
+        <tr><td><em class="hl">Placement Groups</em></td><td>Cluster = all in same AZ on same rack, lowest latency for HPC. Spread = each instance on distinct hardware (max 7 per AZ), for critical isolated instances. Partition = groups of instances sharing racks, for HDFS/Kafka/Cassandra rack fault isolation.</td></tr>
+        <tr><td><em class="hl">Route 53 Latency Routing</em></td><td>Routes to the region with the lowest measured latency from the user's source IP. Based on real network measurements, not just geographic proximity. Use for global apps serving latency-sensitive users.</td></tr>
+        <tr><td><em class="hl">S3 Transfer Acceleration</em></td><td>Speeds up S3 uploads from distant locations by routing through the nearest CloudFront edge location, then over the AWS backbone. Uses a distinct <code>.s3-accelerate.amazonaws.com</code> endpoint.</td></tr>
+        <tr><td><em class="hl">VPC Endpoints for performance</em></td><td>Keeps AWS service traffic inside the AWS network — removes NAT Gateway as a bottleneck, reduces latency, and eliminates the risk of internet congestion affecting S3/DynamoDB calls.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- D4 -->
+  <div class="tab-panel" id="d4">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">NAT Gateway vs NAT Instance</em></td><td>NAT Gateway: ~$0.045/hr + ~$0.045/GB, fully managed, auto-scales. NAT Instance: EC2 hourly only, cheaper for very low/predictable traffic but requires patching, scaling, and HA planning.</td></tr>
+        <tr><td><em class="hl">Free Gateway Endpoints</em></td><td>Gateway Endpoints for S3 and DynamoDB are completely free. Routing S3 traffic through a NAT Gateway instead costs per-GB unnecessarily. Always prefer Gateway Endpoints for these two services.</td></tr>
+        <tr><td><em class="hl">Data Transfer Pricing Tiers</em></td><td>Same-AZ (private IP) = FREE. Cross-AZ within region = ~$0.01/GB each direction. Cross-region = more expensive. Internet egress = most expensive. Design architectures to minimize cross-AZ and internet egress.</td></tr>
+        <tr><td><em class="hl">VPN vs Direct Connect cost model</em></td><td>VPN: low/no setup cost, pay per connection-hour + data. Better for low/variable bandwidth. DX: higher setup + monthly port fee, but cheaper per-GB at high steady volumes + consistent performance.</td></tr>
+        <tr><td><em class="hl">CloudFront for cost reduction</em></td><td>Cache hits are free (no origin request). CloudFront egress pricing is lower than S3 or EC2 direct internet egress. Combine with S3 origin + OAC for highest cost efficiency for content delivery.</td></tr>
+        <tr><td><em class="hl">Elastic IP idle charges</em></td><td>An Elastic IP NOT attached to a running instance incurs a small hourly charge (~$0.005/hr). Always release unused Elastic IPs. EIPs attached to a running instance are free.</td></tr>
+        <tr><td><em class="hl">Shared NAT via Transit Gateway</em></td><td>Route multiple VPCs through a single shared NAT Gateway via TGW to reduce NAT hourly costs. Trade-off: cross-AZ TGW data charges and reduced per-AZ HA granularity.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+<hr class="section-divider"/>
+
+<!-- ═══════════ COMPARISONS ═══════════ -->
+<section id="comparisons" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Key Comparisons</div>
+    <h2>Side-by-Side: The Exam's Favourite Traps</h2>
+    <p>Hover any table row to highlight it. These comparisons account for the majority of networking question distractors.</p>
+  </div>
+  <div class="cmp-grid">
+
+    <!-- 1 -->
+    <div class="cmp-block">
+      <h3>Security Group vs Network ACL</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>Security Group</th><th>Network ACL</th></tr></thead>
+        <tbody>
+          <tr><td>Operates at</td><td>Instance / ENI level</td><td>Subnet level</td></tr>
+          <tr><td>State</td><td><span class="yes">Stateful</span> — return traffic auto-allowed</td><td><span class="no">Stateless</span> — must allow both directions</td></tr>
+          <tr><td>Rule types</td><td>Allow only</td><td>Allow <b>and</b> Deny</td></tr>
+          <tr><td>Rule evaluation</td><td>All rules evaluated together</td><td>Ascending order — first match wins</td></tr>
+          <tr><td>Default (new custom)</td><td>Deny all inbound, allow all outbound</td><td>Deny all inbound and outbound</td></tr>
+          <tr><td>Default (AWS default)</td><td>Deny all inbound, allow all outbound</td><td>Allow all inbound and outbound</td></tr>
+          <tr><td>Can reference other SGs</td><td><span class="yes">Yes</span></td><td><span class="no">No</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 2 -->
+    <div class="cmp-block">
+      <h3>NAT Gateway vs NAT Instance</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>NAT Gateway</th><th>NAT Instance</th></tr></thead>
+        <tbody>
+          <tr><td>Management</td><td>Fully managed by AWS</td><td>You manage, patch, and monitor</td></tr>
+          <tr><td>High Availability</td><td>HA within AZ — deploy one per AZ</td><td>Single SPOF unless scripted failover</td></tr>
+          <tr><td>Bandwidth</td><td>Auto-scales to 100 Gbps</td><td>Limited by EC2 instance type</td></tr>
+          <tr><td>Security Group support</td><td><span class="no">No</span> (NACL only)</td><td><span class="yes">Yes</span></td></tr>
+          <tr><td>Can act as bastion host</td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td></tr>
+          <tr><td>Cost sweet spot</td><td>High / unpredictable traffic</td><td>Low, predictable traffic</td></tr>
+          <tr><td>Disable source/dest check</td><td>Handled by AWS automatically</td><td>Must disable manually on EC2</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 3 -->
+    <div class="cmp-block">
+      <h3>ALB vs NLB vs Gateway Load Balancer</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>ALB</th><th>NLB</th><th>GWLB</th></tr></thead>
+        <tbody>
+          <tr><td>OSI Layer</td><td>Layer 7 (HTTP/HTTPS)</td><td>Layer 4 (TCP/UDP/TLS)</td><td>Layer 3 (IP packets)</td></tr>
+          <tr><td>Routing logic</td><td>Path / host / header-based</td><td>Connection-based</td><td>Transparent passthrough</td></tr>
+          <tr><td>Latency</td><td>Standard (ms)</td><td>Ultra-low (µs)</td><td>N/A</td></tr>
+          <tr><td>Static / Elastic IP</td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td><td>N/A</td></tr>
+          <tr><td>WebSockets / gRPC</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td>N/A</td></tr>
+          <tr><td>Use case</td><td>Web apps, microservices</td><td>Gaming, IoT, extreme throughput</td><td>Firewall / IDS / IPS appliances</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 4 -->
+    <div class="cmp-block">
+      <h3>VPC Peering vs Transit Gateway</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>VPC Peering</th><th>Transit Gateway</th></tr></thead>
+        <tbody>
+          <tr><td>Topology</td><td>Point-to-point (full mesh for many)</td><td>Hub-and-spoke</td></tr>
+          <tr><td>Transitive routing</td><td><span class="no">Never supported</span></td><td><span class="yes">Natively supported</span></td></tr>
+          <tr><td>Overlapping CIDRs</td><td><span class="no">Not allowed</span></td><td><span class="no">Not allowed</span></td></tr>
+          <tr><td>Cross-account</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr>
+          <tr><td>Cross-region</td><td><span class="yes">Yes (inter-region peering)</span></td><td><span class="yes">Yes (TGW peering)</span></td></tr>
+          <tr><td>Cost</td><td>Data transfer only (no hourly)</td><td>Hourly attachment + data processing fee</td></tr>
+          <tr><td>Best for</td><td>Few VPCs, simple topology</td><td>Many VPCs, accounts, or on-prem</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 5 -->
+    <div class="cmp-block">
+      <h3>Site-to-Site VPN vs Direct Connect</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>Site-to-Site VPN</th><th>Direct Connect</th></tr></thead>
+        <tbody>
+          <tr><td>Connection type</td><td>Over public internet (IPsec tunnel)</td><td>Dedicated private physical link</td></tr>
+          <tr><td>Setup time</td><td>Minutes to hours</td><td>Weeks to months</td></tr>
+          <tr><td>Latency</td><td>Variable (internet dependent)</td><td>Consistent and low</td></tr>
+          <tr><td>Max bandwidth</td><td>~1.25 Gbps per tunnel</td><td>Up to 100 Gbps</td></tr>
+          <tr><td>Encrypted by default</td><td><span class="yes">Yes (IPsec)</span></td><td><span class="no">No — add VPN for encryption</span></td></tr>
+          <tr><td>Redundancy built-in</td><td>2 tunnels per connection</td><td>Must provision second connection</td></tr>
+          <tr><td>Best for</td><td>Quick setup, backup path, bursty</td><td>High-volume, mission-critical, steady</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 6 -->
+    <div class="cmp-block">
+      <h3>Gateway Endpoint vs Interface Endpoint (PrivateLink)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>Gateway Endpoint</th><th>Interface Endpoint</th></tr></thead>
+        <tbody>
+          <tr><td>Supported services</td><td>S3 and DynamoDB only</td><td>Most AWS services + SaaS partners</td></tr>
+          <tr><td>Cost</td><td><span class="yes">Free</span></td><td>Per-hour + per-GB charge</td></tr>
+          <tr><td>How it connects</td><td>Route table entry (no ENI)</td><td>ENI with private IP in your subnet</td></tr>
+          <tr><td>Security Groups</td><td><span class="no">Not supported</span></td><td><span class="yes">Supported</span></td></tr>
+          <tr><td>DNS resolution</td><td>Uses S3 / DynamoDB public endpoints</td><td>Private DNS resolves to private IP</td></tr>
+          <tr><td>Endpoint policy</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 7 -->
+    <div class="cmp-block">
+      <h3>CloudFront vs Global Accelerator</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>CloudFront</th><th>Global Accelerator</th></tr></thead>
+        <tbody>
+          <tr><td>Protocol</td><td>HTTP/HTTPS (Layer 7)</td><td>TCP/UDP (Layer 4)</td></tr>
+          <tr><td>Caching</td><td><span class="yes">Yes — core feature</span></td><td><span class="no">No caching</span></td></tr>
+          <tr><td>IPs</td><td>Many dynamic IPs (edge PoPs)</td><td>2 static Anycast IPs globally</td></tr>
+          <tr><td>Failover speed</td><td>Dependent on DNS TTL</td><td>Near-instant (seconds)</td></tr>
+          <tr><td>Best for</td><td>Web content, video streaming, APIs</td><td>Gaming, VoIP, IoT, non-HTTP apps</td></tr>
+          <tr><td>Uses AWS backbone</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 8 -->
+    <div class="cmp-block">
+      <h3>Route 53 Routing Policies</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Policy</th><th>How it Routes</th><th>Primary Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><em class="hl">Simple</em></td><td>Single resource, no health checks</td><td>Single destination, no redundancy needed</td></tr>
+          <tr><td><em class="hl">Weighted</em></td><td>Traffic split by assigned percentage weight</td><td>A/B testing, canary releases, blue-green</td></tr>
+          <tr><td><em class="hl">Latency-based</em></td><td>Routes to region with lowest measured latency</td><td>Global apps, minimise user-perceived latency</td></tr>
+          <tr><td><em class="hl">Failover</em></td><td>Active-passive based on health checks</td><td>Disaster Recovery, automatic standby promotion</td></tr>
+          <tr><td><em class="hl">Geolocation</em></td><td>Routes by user's geographic location</td><td>Content localisation, regulatory compliance</td></tr>
+          <tr><td><em class="hl">Geoproximity</em></td><td>Routes by distance + bias adjustment</td><td>Fine-tune traffic between regions (needs Traffic Flow)</td></tr>
+          <tr><td><em class="hl">Multi-value</em></td><td>Returns up to 8 healthy records randomly</td><td>Basic client-side load balancing with health checks</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 9 -->
+    <div class="cmp-block">
+      <h3>Subnet Types: Public vs Private vs Isolated</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Subnet Type</th><th>Route to IGW</th><th>Route to NAT</th><th>Typical Resources</th></tr></thead>
+        <tbody>
+          <tr><td><em class="hl">Public</em></td><td><span class="yes">Yes</span></td><td>N/A</td><td>Load Balancers, NAT Gateways, Bastion Hosts</td></tr>
+          <tr><td><em class="hl">Private</em></td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td><td>App servers, ECS tasks, Lambda (needs outbound internet)</td></tr>
+          <tr><td><em class="hl">Isolated</em></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td>RDS databases, ElastiCache, internal-only services</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+  </div><!-- end cmp-grid -->
+</section>
+<hr class="section-divider"/>
+
+<!-- ═══════════ QUIZ ═══════════ -->
+<section id="quiz" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Practice Exam</div>
+    <h2>30 Exam-Style Questions</h2>
+    <p>Pick the best answer. Each question shows instant feedback and a full explanation.</p>
+  </div>
+
+  <div id="quiz-wrap">
+    <div class="qhdr">
+      <div class="q-prog-txt" id="qprog">Question 1 of 30</div>
+      <div class="q-score-pill" id="qscore">Score: 0 / 0</div>
+    </div>
+    <div class="pbar-bg"><div class="pbar-fg" id="qbar" style="width:0%"></div></div>
+
+    <div class="q-card" id="qcard">
+      <div class="q-domain-tag" id="qdomain"></div>
+      <div class="q-text" id="qtext"></div>
+      <div class="q-opts" id="qopts"></div>
+      <div class="q-expl" id="qexpl"></div>
+      <button class="q-next" id="qnext" onclick="nextQ()">Next Question →</button>
+    </div>
+
+    <div class="q-results" id="qresults">
+      <div class="r-big" id="rscore"></div>
+      <div class="r-of">out of 30</div>
+      <div class="r-pct" id="rpct"></div>
+      <div class="r-msg" id="rmsg"></div>
+      <div class="r-sub" id="rsub"></div>
+      <button class="r-restart" onclick="restartQuiz()">🔄 Retake Quiz</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  AWS SAA-C03 Networking Master Guide &nbsp;·&nbsp; All 4 Domains &nbsp;·&nbsp; 9 Comparisons &nbsp;·&nbsp; 30 Questions &nbsp;·&nbsp; <span>Good Luck! 🚀</span>
+</footer>
+
+<script>
+// ── TABS ──
+function tab(e, id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// ── QUIZ DATA ──
+const QS = [
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A private subnet needs outbound internet access for OS patching but must not be accessible from the internet inbound. What should you deploy?",
+    opts:["Internet Gateway attached to the private subnet","NAT Gateway in a public subnet, with the private subnet's route table pointing to it","VPC Peering connection to a public VPC","A Security Group allowing inbound traffic from 0.0.0.0/0"],
+    ans:1,
+    expl:"<strong>NAT Gateway</strong> sits in a public subnet and allows private subnet instances to initiate outbound connections without exposing them inbound. The IGW is still needed on the public subnet, but only the public subnet's route table references it."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"An application inside a VPC with no internet access needs to access Amazon S3 privately and at the lowest possible cost. What should you use?",
+    opts:["Interface VPC Endpoint (PrivateLink)","NAT Gateway routing all S3 traffic","Gateway VPC Endpoint for S3","Site-to-Site VPN connection to AWS"],
+    ans:2,
+    expl:"<strong>Gateway VPC Endpoints</strong> for S3 and DynamoDB are completely free. They use a route table entry to keep traffic inside the AWS network — no NAT Gateway hourly or per-GB charges, no internet exposure."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"You need transitive routing across 15 VPCs in two accounts, plus connectivity to an on-premises data center. Which is the best single solution?",
+    opts:["A full-mesh of VPC Peering connections across all 15 VPCs","AWS Transit Gateway","A shared Internet Gateway fronting all VPCs","Interface VPC Endpoints for each VPC-to-VPC service"],
+    ans:1,
+    expl:"<strong>Transit Gateway</strong> is the hub-and-spoke solution that natively supports transitive routing, multi-account VPCs, and VPN/DX on-premises attachments at scale. VPC Peering requires a full mesh (N*(N-1)/2 connections) and is never transitive."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A NACL has a DENY rule at rule number 100 for all traffic, and an ALLOW rule at rule number 200 for HTTP (port 80). What happens to inbound HTTP traffic?",
+    opts:["Allowed — ALLOW rules always override DENY rules","Denied — NACLs are processed in ascending rule number order; rule 100 matches first","Depends on the Security Group attached to the instance","NACLs cannot contain DENY rules; only Security Groups can"],
+    ans:1,
+    expl:"<strong>NACLs</strong> evaluate rules in ascending numeric order. The first rule that matches is applied. Rule 100 (DENY all) is hit before rule 200 (ALLOW HTTP), so HTTP is denied. This is the most common NACL exam trap — remember it's ordered unlike Security Groups."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"Which Route 53 routing policy routes users to the AWS region that provides the lowest network latency from their location?",
+    opts:["Weighted routing","Geolocation routing","Latency-based routing","Simple routing"],
+    ans:2,
+    expl:"<strong>Latency-based routing</strong> uses real-time, measured round-trip latency to route users to the fastest AWS region for their source IP. Geolocation routes based purely on the user's geographic location — not actual latency performance."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"Which connectivity option provides dedicated, physically separate bandwidth with consistent low latency between on-premises and AWS?",
+    opts:["Site-to-Site VPN over the internet","AWS Direct Connect","VPC Peering between on-premises VPN and AWS VPC","AWS Transit Gateway VPN attachment"],
+    ans:1,
+    expl:"<strong>Direct Connect</strong> is a dedicated physical fiber connection that bypasses the public internet, providing consistent latency and up to 100 Gbps bandwidth. It takes weeks to provision but is the right answer for high-volume, mission-critical hybrid workloads."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"True or False: VPC Peering supports transitive routing, meaning VPC A can reach VPC C if VPC A peers with VPC B and VPC B peers with VPC C.",
+    opts:["True — transitive peering is automatically enabled","False — VPC Peering is never transitive; a direct A-to-C peer or Transit Gateway is required","True, but only within the same AWS account","False — peering doesn't support cross-AZ routing either"],
+    ans:1,
+    expl:"<strong>VPC Peering is never transitive.</strong> Traffic from VPC A cannot pass through VPC B to reach VPC C. Each pair requires its own dedicated peering connection. Transit Gateway was built specifically to solve this transitive routing limitation."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"An ALB must route /api/* requests to one target group and /images/* requests to a different target group, both under the same domain. What feature enables this?",
+    opts:["Host-based routing rules","Path-based routing rules","Weighted target group routing","Cross-zone load balancing"],
+    ans:1,
+    expl:"<strong>Path-based routing</strong> on an ALB uses the URL path to determine which target group receives the request. Host-based routing uses the domain name (hostname). Both are listener rules on the ALB, but they evaluate different parts of the HTTP request."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"Which statement about Security Groups is CORRECT?",
+    opts:["They are stateless — you must allow both inbound and outbound explicitly for each flow","They support explicit DENY rules to block specific IP addresses","They are stateful — if an inbound rule allows traffic, the response is automatically permitted outbound","They operate at the subnet level, applying to every instance in the subnet"],
+    ans:2,
+    expl:"<strong>Security Groups are stateful.</strong> Once inbound traffic is allowed (e.g., port 443), the corresponding response traffic is automatically allowed outbound regardless of outbound rules. NACLs are stateless and require you to explicitly allow both directions."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A company wants private connectivity from its VPC to a third-party SaaS provider's VPC without VPC Peering, without overlapping CIDR concerns, and without internet exposure. What should they use?",
+    opts:["AWS Transit Gateway attachment to the SaaS VPC","AWS PrivateLink (Interface VPC Endpoint)","Internet Gateway with a strict Security Group","NAT Gateway with port-based outbound rules"],
+    ans:1,
+    expl:"<strong>AWS PrivateLink</strong> creates a one-way private connection to services in another VPC (or SaaS provider's VPC) using an ENI with a private IP in your subnet. No peering, no overlapping CIDR issues, no internet exposure. This is the canonical answer for third-party private SaaS integration."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A gaming company needs to handle millions of UDP requests per second with microsecond latency, and enterprise customers need to whitelist specific static IPs on their firewalls. Which load balancer is correct?",
+    opts:["Application Load Balancer (ALB) with a static IP via Global Accelerator","Network Load Balancer (NLB) with Elastic IPs","Gateway Load Balancer (GWLB) in front of a fleet of servers","Classic Load Balancer (CLB) with an Elastic IP"],
+    ans:1,
+    expl:"<strong>Network Load Balancer</strong> operates at Layer 4, natively supports UDP, handles millions of requests/second at microsecond latency, and supports assigning Elastic IPs per AZ — enabling predictable static IPs for enterprise firewall whitelisting. ALB is Layer 7 and doesn't support UDP."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"What is the primary cost advantage of using a Gateway VPC Endpoint rather than routing S3 traffic through a NAT Gateway?",
+    opts:["Gateway Endpoints provide 10x higher throughput to S3","Gateway Endpoints are completely free, removing NAT Gateway hourly and per-GB data processing charges for S3","NAT Gateways apply a surcharge specifically for S3 but not other services","There is no meaningful cost difference between the two approaches"],
+    ans:1,
+    expl:"<strong>Gateway VPC Endpoints are free.</strong> NAT Gateways cost approximately $0.045/hr plus $0.045 per GB processed. High-volume S3 traffic routed through a NAT Gateway instead of a Gateway Endpoint can cost thousands of dollars per month unnecessarily."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"Which service automatically provides DDoS protection at Layers 3 and 4 for ALL AWS customers at no extra cost?",
+    opts:["AWS WAF (Web Application Firewall)","AWS Shield Standard","AWS Shield Advanced","Amazon GuardDuty network threat detection"],
+    ans:1,
+    expl:"<strong>AWS Shield Standard</strong> is enabled automatically for every AWS customer at zero additional cost. It protects against the most common, frequent L3/L4 DDoS attacks including SYN floods, UDP reflection attacks, and volumetric attacks. Shield Advanced adds L7 protection, 24/7 DRT access, and financial cost protection."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"Which service should be used to protect an ALB from SQL injection attacks, XSS, and suspicious IP addresses at Layer 7?",
+    opts:["Network ACL with deny rules for malicious IPs","AWS WAF (Web Application Firewall) with a Web ACL","Security Group with IP-based allow rules","VPC Flow Logs with automated Lambda remediation"],
+    ans:1,
+    expl:"<strong>AWS WAF</strong> is the only AWS service that inspects HTTP/S request content at Layer 7. It uses Web ACLs with managed rule groups (e.g., AWS Managed Rules for SQLi/XSS) and custom rules for IP reputation, rate limiting, and request body inspection. NACLs and SGs only inspect L3/L4."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"An RDS database must be completely isolated — zero inbound internet access and zero outbound internet access. Which subnet type should it be placed in?",
+    opts:["Public subnet with a very restrictive Security Group","Private subnet with a NAT Gateway for outbound if needed","Isolated subnet with no routes to an Internet Gateway or NAT Gateway","Any subnet — Security Groups alone provide sufficient network isolation"],
+    ans:2,
+    expl:"An <strong>isolated subnet</strong> has no route to an IGW and no route to a NAT Gateway. Even if a Security Group were misconfigured, there is no network path to or from the internet. This is defence-in-depth for databases. A private subnet with NAT still allows outbound — that's Domain 2 (resilient), not fully isolated."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A company runs workloads across three AZs, each with private subnets. What is the correct NAT Gateway configuration to maximise availability?",
+    opts:["One NAT Gateway in a central AZ shared across all three private subnets","One NAT Gateway per AZ, with each AZ's private subnet route table pointing to the NAT in the same AZ","Two NAT Gateways in two AZs with a failover script for the third","A single NAT Instance in an Auto Scaling group across all three AZs"],
+    ans:1,
+    expl:"The correct pattern is <strong>one NAT Gateway per AZ</strong>. Each AZ's private subnet route table routes internet-bound traffic to the NAT Gateway in that same AZ. If one AZ's NAT fails or that AZ has an issue, the other AZs are unaffected — true blast-radius isolation."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"Which service uses 2 static Anycast IPs and routes traffic over the AWS global private backbone to the nearest healthy endpoint, providing near-instant failover for TCP/UDP workloads?",
+    opts:["Amazon CloudFront with edge caching","AWS Global Accelerator","Amazon Route 53 with latency-based routing","AWS Transit Gateway with inter-region peering"],
+    ans:1,
+    expl:"<strong>Global Accelerator</strong> provides 2 static Anycast IPs that onboard user traffic at the nearest AWS edge PoP, then route it over the AWS backbone (not the public internet) to the nearest healthy endpoint. Failover is in seconds — no DNS TTL dependency. CloudFront is HTTP-only and caches; GA is Layer 4 and doesn't cache."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A media streaming company wants to serve video content to global users with the lowest latency, using cached content at distributed locations to reduce origin load. What is the right solution?",
+    opts:["AWS Global Accelerator with origin shield","Amazon CloudFront distribution with S3 or a custom origin","Route 53 geolocation routing to regional EC2 clusters","Network Load Balancer with cross-zone load balancing enabled"],
+    ans:1,
+    expl:"<strong>Amazon CloudFront</strong> is AWS's CDN. It caches content at 400+ edge locations globally so end users receive content from the nearest edge rather than the origin — dramatically reducing latency and origin server load. Global Accelerator routes intelligently but does NOT cache content."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"Three critical EC2 instances for a financial trading application must run on physically separate underlying hardware to prevent correlated hardware failure from affecting all three simultaneously. Which placement group type achieves this?",
+    opts:["Cluster placement group — lowest latency between instances","Spread placement group — each instance on distinct physical hardware","Partition placement group — instances share partitions on different racks","No placement group — rely on AWS default placement logic"],
+    ans:1,
+    expl:"<strong>Spread placement group</strong> ensures each instance runs on a separate physical rack with its own network and power source. Limited to 7 instances per AZ per group. Ideal for a small number of critical instances that must not share a failure domain. Cluster groups instances close together for low latency, not fault isolation."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A large Apache Kafka cluster with hundreds of broker instances needs rack-level fault isolation so that no partition loses both leader and replicas in a single hardware failure. Which placement group type is appropriate?",
+    opts:["Cluster placement group","Spread placement group","Partition placement group","No placement group — use multiple Auto Scaling groups"],
+    ans:2,
+    expl:"<strong>Partition placement group</strong> divides instances into logical partitions where each partition maps to a separate set of racks. Supports hundreds of instances per group (up to 7 partitions per AZ). Kafka, HDFS, HBase, and Cassandra are the canonical use cases. Spread only supports 7 instances per AZ — too few for a large Kafka cluster."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"Which of the following EC2 data transfer scenarios is FREE in AWS?",
+    opts:["Transferring data between EC2 instances in different AWS regions","Transferring data between EC2 instances in different AZs within the same region","Transferring data between EC2 instances in the same AZ using private IP addresses","Sending data from an EC2 instance to the public internet"],
+    ans:2,
+    expl:"<strong>Same-AZ data transfer using private IP addresses is free.</strong> Cross-AZ transfers within a region are charged (~$0.01/GB each way). Cross-region is more expensive. Internet egress is the most costly. Minimising cross-AZ traffic is a key cost optimisation for high-throughput workloads."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A company requires its on-premises data center to connect to AWS with both a dedicated high-bandwidth link AND encryption in transit. Which solution provides both?",
+    opts:["Site-to-Site VPN only — encrypted but uses the public internet","Direct Connect only — dedicated but not encrypted by default","Direct Connect with a VPN (IPsec) connection running over it","VPC Peering with MACsec encryption layer"],
+    ans:2,
+    expl:"<strong>Direct Connect + VPN</strong> is the exam-correct combination. DX provides the dedicated, consistent physical link; the IPsec VPN tunnel running over that DX connection provides encryption. DX alone is private but not encrypted. VPN alone is encrypted but traverses the public internet without dedicated bandwidth."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A company has primary infrastructure in us-east-1 and a warm standby in us-west-2. DNS should automatically switch to us-west-2 if the primary fails a health check. Which Route 53 policy achieves this?",
+    opts:["Weighted routing with weights 100 (primary) and 0 (standby)","Failover routing policy with a health check on the primary record","Simple routing returning both records to clients","Latency-based routing between the two regions"],
+    ans:1,
+    expl:"<strong>Route 53 Failover routing</strong> implements active-passive DR. The primary record is monitored by a health check; when it fails, Route 53 automatically serves the secondary (standby) record. This is DNS-level failover — no application changes needed. Weighted routing with 0/100 doesn't automatically switch; it needs manual weight adjustment."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"Which EC2 feature uses SR-IOV (Single Root I/O Virtualization) to bypass the hypervisor and deliver higher network bandwidth, lower latency, and reduced jitter at no extra cost?",
+    opts:["Elastic IP (EIP) for consistent addressing","Enhanced Networking (Elastic Network Adapter / SR-IOV)","VPC Flow Logs for network visibility","Cluster placement group for co-location"],
+    ans:1,
+    expl:"<strong>Enhanced Networking via ENA</strong> uses SR-IOV to provide near bare-metal network performance. It reduces CPU overhead (no hypervisor in the I/O path), delivers up to 100 Gbps on supported instance types, and improves packet-per-second performance — all at no additional AWS cost."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"What is the primary operational disadvantage of using a single NAT Instance instead of a managed NAT Gateway in a production environment?",
+    opts:["NAT Instances are more expensive than NAT Gateways at all traffic volumes","A NAT Instance is a single point of failure, requires manual patching, and cannot automatically scale to demand","NAT Instances cannot process UDP traffic, only TCP","NAT Instances must be deployed in a private subnet, not a public one"],
+    ans:1,
+    expl:"A <strong>NAT Instance is an EC2-based single point of failure</strong>. If the instance crashes or is stopped, all private subnet internet traffic breaks. It also requires manual OS patching and scaling. NAT Gateway is fully managed by AWS, scales automatically to 100 Gbps, and is highly available within its AZ."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"Which AWS service allows administrators to access EC2 instances in private subnets securely without a bastion host, without opening port 22, and without managing SSH keys?",
+    opts:["VPC Peering to a management VPC with a bastion host","AWS Systems Manager Session Manager","NAT Gateway configured for reverse SSH tunneling","Direct Connect with an SSH proxy"],
+    ans:1,
+    expl:"<strong>AWS Systems Manager Session Manager</strong> provides browser-based and CLI shell access to EC2 instances via the SSM agent. The agent communicates outbound to SSM endpoints — no inbound port 22, no bastion host, no SSH key management. It also provides a full audit trail in CloudTrail and CloudWatch Logs."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"True or False: AWS Direct Connect encrypts data in transit by default.",
+    opts:["True — AWS encrypts all traffic on Direct Connect using AES-256","False — Direct Connect is a private link but is NOT encrypted by default; IPsec VPN must be added for encryption","True — MACsec is automatically applied on all DX connections","False — Direct Connect traffic cannot be encrypted by any means"],
+    ans:1,
+    expl:"<strong>Direct Connect is NOT encrypted by default.</strong> It provides a private, physically dedicated network connection — private from an internet-exposure standpoint, but not encrypted. To encrypt DX traffic, you can either: (1) run a VPN (IPsec) tunnel over DX, or (2) use MACsec on supported DX dedicated connections."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A team wants to roll out a new application version to 10% of production users while keeping 90% on the stable version, using Route 53. Which routing policy should they configure?",
+    opts:["Latency-based routing — the new version has lower latency","Weighted routing — assign weight 10 to the new version and 90 to the stable version","Failover routing — treat the new version as a secondary record","Geolocation routing — limit the new version to one geographic region"],
+    ans:1,
+    expl:"<strong>Weighted routing</strong> assigns proportional weights to DNS records. With weights of 90 and 10, approximately 90% of DNS queries resolve to the stable version and 10% resolve to the new version. This is the canonical AWS answer for canary releases, A/B testing, and blue-green deployments."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A company's global users are experiencing slow S3 upload speeds because their offices are geographically far from the S3 bucket region. What should be enabled to improve upload performance?",
+    opts:["A CloudFront distribution with S3 as the origin for uploads","S3 Transfer Acceleration using the accelerated endpoint","A Gateway VPC Endpoint routing uploads over the AWS backbone","Cross-Region Replication to a bucket closer to each office"],
+    ans:1,
+    expl:"<strong>S3 Transfer Acceleration</strong> routes upload traffic through the nearest CloudFront edge location and then over the AWS backbone to the S3 bucket. This is significantly faster than a direct upload over the public internet from distant locations. It uses the <code>.s3-accelerate.amazonaws.com</code> endpoint."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"Which correctly describes the difference between Gateway VPC Endpoints and Interface VPC Endpoints?",
+    opts:["Gateway Endpoints are paid and use ENIs; Interface Endpoints are free and use route table entries","Gateway Endpoints are free and support only S3 and DynamoDB via route table entries; Interface Endpoints are paid (hourly + per-GB) and support most AWS services via an ENI with a private IP","Both types of endpoints are free; they differ only in which services they support","Gateway Endpoints require Security Groups; Interface Endpoints use NACL-only access control"],
+    ans:1,
+    expl:"<strong>Gateway Endpoints</strong> are free, work via route table modifications, and support only S3 and DynamoDB. <strong>Interface Endpoints (PrivateLink)</strong> deploy an ENI with a private IP in your subnet, support most AWS services and third-party SaaS, and charge per-hour plus per-GB data processed. Always use Gateway Endpoints for S3/DynamoDB to save cost."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A company uses AWS Direct Connect as its primary hybrid connectivity. Which configuration provides the highest resiliency for this connection?",
+    opts:["Add a second Virtual Interface (VIF) to the existing DX connection","Configure a Site-to-Site VPN as a backup path alongside the Direct Connect connection","Enable cross-AZ routing on the DX Virtual Gateway","Set up a second NAT Gateway in the DX-attached VPC"],
+    ans:1,
+    expl:"The AWS-recommended pattern for <strong>DX resiliency</strong> is to pair Direct Connect with a <strong>Site-to-Site VPN backup</strong>. DX handles the primary high-bandwidth, low-latency path; VPN (over the internet) serves as an automatic failback using BGP routing. A second VIF on the same connection doesn't protect against the physical link or location failing."
+  }
+];
+
+let curQ = 0, score = 0, answered = 0;
+
+function renderQ() {
+  const q = QS[curQ];
+  const letters = ['A','B','C','D'];
+  document.getElementById('qprog').textContent = `Question ${curQ+1} of 30`;
+  document.getElementById('qscore').textContent = `Score: ${score} / ${answered}`;
+  document.getElementById('qbar').style.width = `${(curQ/30)*100}%`;
+  document.getElementById('qdomain').textContent = q.domain;
+  document.getElementById('qtext').textContent = q.q;
+
+  const opts = document.getElementById('qopts');
+  opts.innerHTML = '';
+  q.opts.forEach((o,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-opt';
+    btn.innerHTML = `<span class="opt-ltr">${letters[i]}</span><span>${o}</span>`;
+    btn.addEventListener('click', () => pick(i, q.ans, q.expl));
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('qexpl').className = 'q-expl';
+  document.getElementById('qexpl').innerHTML = '';
+  document.getElementById('qnext').className = 'q-next';
+}
+
+function pick(chosen, correct, expl) {
+  const btns = document.querySelectorAll('.q-opt');
+  btns.forEach(b => b.disabled = true);
+  btns[chosen].classList.add(chosen === correct ? 'correct' : 'wrong');
+  btns[correct].classList.add('correct');
+  if (chosen === correct) score++;
+  answered++;
+  document.getElementById('qscore').textContent = `Score: ${score} / ${answered}`;
+  const el = document.getElementById('qexpl');
+  el.innerHTML = expl;
+  el.className = 'q-expl show';
+  const nb = document.getElementById('qnext');
+  nb.textContent = curQ < 29 ? 'Next Question →' : 'See My Results →';
+  nb.className = 'q-next show';
+}
+
+function nextQ() {
+  curQ++;
+  if (curQ >= 30) {
+    showResults();
+  } else {
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById('qcard').style.display = 'none';
+  document.getElementById('qbar').style.width = '100%';
+  document.getElementById('qprog').textContent = 'Quiz Complete!';
+  const pct = Math.round((score/30)*100);
+  document.getElementById('qscore').textContent = `Final Score: ${score}/30 (${pct}%)`;
+  document.getElementById('rscore').textContent = score;
+  document.getElementById('rpct').textContent = `${pct}% — ${pct >= 72 ? 'Passing threshold met ✅' : 'AWS passing score is ~72%'}`;
+  let msg, sub;
+  if (pct >= 87) {
+    msg = '🎯 Exam Ready!';
+    sub = 'Excellent score. Your networking knowledge is solid for the SAA-C03 exam. Keep this momentum!';
+  } else if (pct >= 72) {
+    msg = '💪 On Track to Pass!';
+    sub = 'Good foundation. Review the questions you missed and revisit those comparison tables to push even higher.';
+  } else if (pct >= 50) {
+    msg = '📚 Good Progress — Keep Going!';
+    sub = 'You are making progress. Focus on the domain detail tabs and all 9 comparison tables, then retake the quiz.';
+  } else {
+    msg = '🔄 More Study Time Needed';
+    sub = 'Start with the domain cards, read each table carefully, and then retake. You will improve significantly!';
+  }
+  document.getElementById('rmsg').textContent = msg;
+  document.getElementById('rsub').textContent = sub;
+  document.getElementById('qresults').className = 'q-results show';
+}
+
+function restartQuiz() {
+  curQ = 0; score = 0; answered = 0;
+  document.getElementById('qresults').className = 'q-results';
+  document.getElementById('qcard').style.display = '';
+  renderQ();
+}
+
+renderQ();
+</script>
+</body>
+</html>

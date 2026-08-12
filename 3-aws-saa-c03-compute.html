@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AWS SAA-C03 — Compute Master Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --navy-900: #0D1B2A;
+  --navy-800: #162232;
+  --navy-700: #1E3045;
+  --navy-600: #2B4260;
+  --orange:   #FF9900;
+  --orange-lt: #FFB84D;
+  --orange-glow: rgba(255,153,0,0.10);
+  --orange-glow2: rgba(255,153,0,0.18);
+  --text-1: #EEF2F7;
+  --text-2: #8AA8C4;
+  --text-3: #4D6A84;
+  --green:  #3DC97C;
+  --red:    #E84040;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--navy-900);color:var(--text-1);font-family:'Inter',sans-serif;line-height:1.65;font-size:15px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--navy-900)}
+::-webkit-scrollbar-thumb{background:var(--navy-600);border-radius:3px}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:200;
+  background:rgba(13,27,42,0.97);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--navy-700);
+  display:flex;align-items:center;
+  padding:0 2rem;
+  height:54px;
+}
+.nav-brand{
+  font-family:'Outfit',sans-serif;font-weight:800;font-size:1rem;
+  color:var(--orange);text-decoration:none;
+  letter-spacing:.03em;white-space:nowrap;
+  padding-right:1.5rem;border-right:1px solid var(--navy-700);margin-right:1rem;
+}
+.nav-brand span{font-weight:400;color:var(--text-2);font-size:.85rem}
+.nav-links{display:flex;overflow-x:auto;gap:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{
+  font-family:'Inter',sans-serif;font-size:.75rem;font-weight:600;
+  color:var(--text-2);text-decoration:none;
+  padding:.5rem 1rem;
+  border-bottom:2px solid transparent;
+  letter-spacing:.06em;text-transform:uppercase;
+  transition:color .2s,border-color .2s;white-space:nowrap;
+}
+.nav-links a:hover{color:var(--orange);border-bottom-color:var(--orange)}
+
+/* ── HERO ── */
+.hero{
+  padding:5.5rem 2rem 4.5rem;
+  text-align:center;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(255,153,0,.10) 0%, transparent 70%),
+    linear-gradient(180deg, #0D1B2A 0%, #111f30 100%);
+  border-bottom:1px solid var(--navy-700);
+}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--orange);margin-bottom:1.25rem;
+  display:inline-flex;align-items:center;gap:.6rem;
+}
+.eyebrow::before,.eyebrow::after{content:'';flex:1;height:1px;background:var(--navy-700);width:40px}
+.hero h1{
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(2.2rem,6vw,4rem);
+  font-weight:800;line-height:1.08;
+  letter-spacing:-.02em;
+  margin-bottom:1rem;
+}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{color:var(--text-2);font-size:1.05rem;max-width:580px;margin:0 auto 2rem}
+.badges{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.badge{
+  background:var(--navy-800);border:1px solid var(--navy-700);
+  border-radius:20px;padding:.3rem .9rem;
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-2);
+}
+.badge b{color:var(--orange-lt)}
+
+/* ── SECTION SHELL ── */
+.sec{padding:4.5rem 2rem;max-width:1160px;margin:0 auto}
+.sec-hdr{margin-bottom:2.25rem}
+.sec-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--orange);margin-bottom:.45rem;
+}
+.sec-hdr h2{
+  font-family:'Outfit',sans-serif;font-weight:700;
+  font-size:clamp(1.4rem,3vw,1.9rem);color:var(--text-1);
+}
+.sec-hdr p{color:var(--text-2);margin-top:.4rem;font-size:.92rem}
+.section-divider{border:none;border-top:1px solid var(--navy-700)}
+
+/* ── DOMAIN CARDS ── */
+.domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+.dcard{
+  background:var(--navy-800);border:1px solid var(--navy-700);
+  border-radius:14px;padding:1.6rem 1.4rem;
+  border-top:3px solid var(--orange);
+  transition:transform .22s,box-shadow .22s;
+}
+.dcard:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(255,153,0,.12)}
+.dcard-num{
+  font-family:'Outfit',sans-serif;font-size:2.4rem;font-weight:800;
+  color:var(--orange);opacity:.25;line-height:1;
+}
+.dcard h3{font-family:'Outfit',sans-serif;font-weight:700;font-size:.95rem;margin:.45rem 0 .2rem;color:var(--text-1)}
+.dcard-pct{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--orange-lt);font-weight:600;margin-bottom:.65rem}
+.dcard p{font-size:.82rem;color:var(--text-2);line-height:1.55}
+
+/* ── TABS ── */
+.tabs{display:flex;border-bottom:1px solid var(--navy-700);margin-bottom:1.75rem;flex-wrap:wrap;gap:0}
+.tab-btn{
+  background:none;border:none;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-weight:600;font-size:.82rem;
+  color:var(--text-2);padding:.7rem 1.2rem;
+  border-bottom:2px solid transparent;
+  letter-spacing:.02em;transition:color .2s,border-color .2s;white-space:nowrap;
+}
+.tab-btn:hover{color:var(--orange-lt)}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--navy-700);margin-bottom:1.5rem}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+thead th{
+  background:var(--navy-700);
+  font-family:'JetBrains Mono',monospace;font-size:.68rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--orange);
+  padding:.85rem 1.1rem;text-align:left;font-weight:600;
+}
+tbody td{padding:.8rem 1.1rem;border-bottom:1px solid var(--navy-700);color:var(--text-1);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--orange-glow2)}
+em.hl{font-style:normal;color:var(--orange-lt);font-weight:600}
+code{
+  font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  background:var(--navy-700);padding:.12em .4em;
+  border-radius:4px;color:var(--orange-lt);
+}
+.yes{color:var(--green);font-weight:600}
+.no{color:var(--red);font-weight:600}
+
+/* ── COMPARISON GRID ── */
+.cmp-grid{display:grid;grid-template-columns:1fr;gap:2.5rem}
+.cmp-block h3{
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:.95rem;
+  color:var(--orange);margin-bottom:.75rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.cmp-block h3::before{content:'▶';font-size:.6rem;color:var(--orange-lt)}
+
+/* ── QUIZ ── */
+#quiz-wrap{max-width:780px;margin:0 auto}
+.qhdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem}
+.q-prog-txt{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--text-2)}
+.q-score-pill{
+  font-family:'JetBrains Mono',monospace;font-size:.8rem;
+  background:var(--navy-800);border:1px solid var(--navy-700);
+  padding:.25rem .9rem;border-radius:20px;color:var(--orange);
+}
+.pbar-bg{height:5px;background:var(--navy-700);border-radius:3px;margin-bottom:1.75rem;overflow:hidden}
+.pbar-fg{height:100%;background:var(--orange);border-radius:3px;transition:width .4s ease}
+
+/* Quiz card */
+.q-card{
+  background:var(--navy-800);border:1px solid var(--navy-700);
+  border-radius:16px;padding:2rem 1.75rem;
+}
+.q-domain-tag{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--orange);margin-bottom:1rem;
+}
+.q-text{
+  font-family:'Outfit',sans-serif;font-size:1.08rem;font-weight:600;
+  color:var(--text-1);line-height:1.5;margin-bottom:1.6rem;
+}
+.q-opts{display:flex;flex-direction:column;gap:.65rem}
+.q-opt{
+  background:var(--navy-700);border:1px solid transparent;
+  border-radius:10px;padding:.85rem 1.1rem;
+  color:var(--text-1);font-size:.88rem;
+  cursor:pointer;text-align:left;
+  transition:border-color .18s,background .18s;
+  display:flex;align-items:flex-start;gap:.75rem;
+  font-family:'Inter',sans-serif;
+}
+.q-opt:hover:not(:disabled){
+  border-color:var(--orange);
+  background:var(--orange-glow);
+}
+.opt-ltr{
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;
+  color:var(--orange);background:var(--navy-900);
+  border-radius:4px;padding:.1em .45em;flex-shrink:0;margin-top:2px;
+}
+.q-opt.correct{background:rgba(61,201,124,.1);border-color:var(--green)}
+.q-opt.correct .opt-ltr{color:var(--green);background:rgba(61,201,124,.15)}
+.q-opt.wrong{background:rgba(232,64,64,.08);border-color:var(--red);color:var(--text-2)}
+.q-opt.wrong .opt-ltr{color:var(--red);background:rgba(232,64,64,.12)}
+.q-opt:disabled{cursor:not-allowed}
+
+/* Explanation */
+.q-expl{
+  display:none;
+  margin-top:1.1rem;padding:.9rem 1.1rem;
+  background:var(--navy-900);border-left:3px solid var(--orange);
+  border-radius:0 8px 8px 0;
+  font-size:.85rem;color:var(--text-2);line-height:1.6;
+}
+.q-expl.show{display:block}
+.q-expl strong{color:var(--orange-lt)}
+
+/* Next button */
+.q-next{
+  display:none;
+  margin-top:1.35rem;
+  background:var(--orange);color:var(--navy-900);
+  border:none;border-radius:8px;padding:.7rem 2rem;
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:.92rem;
+  cursor:pointer;transition:background .2s;
+}
+.q-next:hover{background:var(--orange-lt)}
+.q-next.show{display:inline-block}
+
+/* Results */
+.q-results{
+  display:none;
+  text-align:center;padding:3.5rem 2rem;
+  background:var(--navy-800);border:1px solid var(--navy-700);
+  border-radius:16px;
+}
+.q-results.show{display:block}
+.r-big{
+  font-family:'Outfit',sans-serif;font-size:5.5rem;font-weight:800;
+  color:var(--orange);line-height:1;
+}
+.r-of{color:var(--text-2);font-size:.85rem;margin:.25rem 0 .5rem}
+.r-pct{
+  font-family:'JetBrains Mono',monospace;font-size:1.2rem;
+  color:var(--orange-lt);margin-bottom:1.5rem;
+}
+.r-msg{font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:700;color:var(--text-1);margin-bottom:.4rem}
+.r-sub{color:var(--text-2);font-size:.9rem;max-width:440px;margin:0 auto 2rem}
+.r-restart{
+  background:var(--orange);color:var(--navy-900);
+  border:none;border-radius:8px;padding:.75rem 2.5rem;
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:.95rem;
+  cursor:pointer;transition:background .2s;
+}
+.r-restart:hover{background:var(--orange-lt)}
+
+/* ── FOOTER ── */
+footer{
+  border-top:1px solid var(--navy-700);
+  padding:1.75rem;text-align:center;
+  color:var(--text-3);font-size:.78rem;
+}
+footer span{color:var(--orange)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .sec{padding:3rem 1rem}
+  .hero{padding:3.5rem 1rem 3rem}
+  nav{padding:0 1rem}
+  .q-card{padding:1.25rem 1rem}
+  .hero h1{letter-spacing:-.01em}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav>
+  <a class="nav-brand" href="#">⬡ AWS Compute <span>SAA-C03</span></a>
+  <div class="nav-links">
+    <a href="#domains">Domains</a>
+    <a href="#details">Details</a>
+    <a href="#comparisons">Comparisons</a>
+    <a href="#quiz">Quiz ×30</a>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<div class="hero">
+  <div class="eyebrow">AWS Certified Solutions Architect Associate — SAA-C03</div>
+  <h1>Compute<br/><em>Master Guide</em></h1>
+  <p class="hero-sub">EC2, Lambda, ECS/EKS and Auto Scaling across all 4 exam domains, 8 side-by-side comparisons, and 30 interactive exam questions with instant feedback.</p>
+  <div class="badges">
+    <div class="badge">Domains <b>× 4</b></div>
+    <div class="badge">Topics <b>× 35+</b></div>
+    <div class="badge">Comparisons <b>× 8</b></div>
+    <div class="badge">Quiz Questions <b>× 30</b></div>
+    <div class="badge">Instant <b>Feedback</b></div>
+  </div>
+</div>
+
+<!-- ═══════════ DOMAIN OVERVIEW ═══════════ -->
+<section id="domains" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Exam Blueprint</div>
+    <h2>How Compute Maps Across All 4 Domains</h2>
+    <p>Compute isn't one domain — it appears in all four. Recognise which lens each question is testing.</p>
+  </div>
+  <div class="domain-grid">
+    <div class="dcard">
+      <div class="dcard-num">01</div>
+      <h3>Design Secure Architectures</h3>
+      <div class="dcard-pct">30% of exam</div>
+      <p>IAM instance profiles, IMDSv2, ECS task role vs task execution role, Lambda execution roles, EKS IRSA, Secrets Manager/Parameter Store, SSM Session Manager & Patch Manager.</p>
+    </div>
+    <div class="dcard">
+      <div class="dcard-num">02</div>
+      <h3>Design Resilient Architectures</h3>
+      <div class="dcard-pct">26% of exam</div>
+      <p>Multi-AZ Auto Scaling, ELB vs EC2 health checks, lifecycle hooks, warm pools, EC2 Auto Recovery, Lambda DLQs, ECS service scheduler, EKS self-healing node groups.</p>
+    </div>
+    <div class="dcard">
+      <div class="dcard-num">03</div>
+      <h3>Design High-Performing Architectures</h3>
+      <div class="dcard-pct">24% of exam</div>
+      <p>Instance family selection, Graviton, EBS-optimized instances, Lambda Provisioned Concurrency, Fargate vs EC2 launch type, Elastic Fabric Adapter for HPC/ML.</p>
+    </div>
+    <div class="dcard">
+      <div class="dcard-num">04</div>
+      <h3>Design Cost-Optimized Architectures</h3>
+      <div class="dcard-pct">20% of exam</div>
+      <p>On-Demand vs Reserved vs Savings Plans vs Spot, Compute Optimizer rightsizing, Dedicated Host licensing, Fargate Spot, Lambda pay-per-use vs idle EC2.</p>
+    </div>
+  </div>
+</section>
+<hr class="section-divider"/>
+
+<!-- ═══════════ DOMAIN DETAILS (TABS) ═══════════ -->
+<section id="details" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Domain Deep Dive</div>
+    <h2>Compute Topics by Domain</h2>
+    <p>Select a domain to explore the key compute services, mechanics, and exam traps that fall under it.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="tab(event,'d1')">Domain 1 — Secure</button>
+    <button class="tab-btn" onclick="tab(event,'d2')">Domain 2 — Resilient</button>
+    <button class="tab-btn" onclick="tab(event,'d3')">Domain 3 — Performance</button>
+    <button class="tab-btn" onclick="tab(event,'d4')">Domain 4 — Cost</button>
+  </div>
+
+  <!-- D1 -->
+  <div class="tab-panel active" id="d1">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">IAM Instance Profiles</em></td><td>Attaches an IAM role to an EC2 instance so the app calls AWS APIs using auto-rotated temporary STS credentials — never hardcode access keys on an instance or in an AMI.</td></tr>
+        <tr><td><em class="hl">IMDSv2</em></td><td>Session-oriented, token-required metadata access. Mitigates SSRF attacks that trick a web app into reading the instance's IAM credentials from IMDSv1 (no token needed). Exam-favoured hardening answer.</td></tr>
+        <tr><td><em class="hl">ECS Task Role vs Task Execution Role</em></td><td>Task Role = permissions your <em>application code</em> uses (e.g. read an S3 bucket). Task Execution Role = permissions the <em>ECS agent</em> uses to pull the image from ECR and write logs to CloudWatch. Frequently confused on purpose.</td></tr>
+        <tr><td><em class="hl">Lambda Execution Role</em></td><td>IAM role the function assumes to call other AWS services — controls what the function <em>can do</em>. Separate from the resource-based (function) policy, which controls <em>who can invoke</em> the function.</td></tr>
+        <tr><td><em class="hl">EKS IRSA</em></td><td>IAM Roles for Service Accounts — lets a single Kubernetes pod assume a narrowly-scoped IAM role instead of inheriting the shared, broader IAM role of the worker node. Pod-level least privilege.</td></tr>
+        <tr><td><em class="hl">Secrets Manager vs Parameter Store</em></td><td>Secrets Manager: automatic credential rotation, built-in for RDS — costs more. Parameter Store (SecureString): cheaper/free tier, KMS-encrypted, no native rotation. Use Secrets Manager when rotation is required.</td></tr>
+        <tr><td><em class="hl">SSM Session Manager &amp; Patch Manager</em></td><td>Session Manager = shell access with no open port 22 and no bastion. Patch Manager = automates OS patching across a fleet on a schedule without manual SSH, fully audited via CloudTrail.</td></tr>
+        <tr><td><em class="hl">Lambda Environment Variable Encryption</em></td><td>Environment variables are encrypted at rest by a default AWS-managed key; for sensitive values, use a customer-managed KMS key with encryption helpers so secrets aren't visible in plaintext in the console.</td></tr>
+        <tr><td><em class="hl">Least-Privilege Task/Instance Roles</em></td><td>Scope IAM policies to specific resource ARNs and actions (e.g. one S3 bucket, not <code>s3:*</code> on <code>*</code>). The exam consistently rewards the narrowest policy that still lets the workload function.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- D2 -->
+  <div class="tab-panel" id="d2">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">Auto Scaling Across AZs</em></td><td>An ASG spans multiple AZs and automatically replaces terminated/unhealthy instances, redistributing capacity to keep the group balanced across its AZs.</td></tr>
+        <tr><td><em class="hl">ASG Health Check Type</em></td><td>EC2 status checks only catch hardware/OS-level failure. Switching the health check type to <em>ELB</em> lets the ASG detect app-level failures (failed HTTP checks) and replace the instance — a very common exam scenario.</td></tr>
+        <tr><td><em class="hl">Lifecycle Hooks</em></td><td>Pause an instance in the <code>Pending</code> or <code>Terminating</code> state to run custom actions — e.g. warm up an app before it takes traffic, or drain connections/flush logs before termination.</td></tr>
+        <tr><td><em class="hl">Warm Pools</em></td><td>Keeps pre-initialized instances in a stopped or running pool outside the ASG, so scale-out events attach already-booted capacity instead of launching cold — cuts scale-out time dramatically.</td></tr>
+        <tr><td><em class="hl">EC2 Auto Recovery</em></td><td>A CloudWatch alarm on <code>StatusCheckFailed_System</code> automatically recovers the instance onto new underlying hardware, preserving instance ID, private IP, and EBS attachments.</td></tr>
+        <tr><td><em class="hl">Lambda Retries &amp; DLQs</em></td><td>Async invocations retry automatically (twice by default) on failure. Configure a Dead Letter Queue (SQS/SNS) or an on-failure destination so events aren't silently lost after retries are exhausted.</td></tr>
+        <tr><td><em class="hl">ECS Service Scheduler</em></td><td>Maintains the desired task count, spreads tasks across AZs, and replaces tasks that fail health checks — the container equivalent of an Auto Scaling Group.</td></tr>
+        <tr><td><em class="hl">EKS Self-Healing Node Groups</em></td><td>Managed node groups span multiple AZs; Cluster Autoscaler / Karpenter replace failed nodes and reschedule affected pods automatically without manual intervention.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- D3 -->
+  <div class="tab-panel" id="d3">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">Instance Family Selection</em></td><td>General Purpose (M) = balanced default. Compute Optimized (C) = CPU-bound batch/gaming. Memory Optimized (R/X) = in-memory caches/DBs. Storage Optimized (I/D) = high-IOPS local storage. Accelerated Computing (P/G) = GPU/ML.</td></tr>
+        <tr><td><em class="hl">Graviton (ARM)</em></td><td>AWS-designed ARM processor family offering up to ~40% better price-performance than comparable x86 instances for compatible, recompiled workloads. Exam signal: "best price-performance."</td></tr>
+        <tr><td><em class="hl">Placement Groups (Cluster)</em></td><td>Packs instances on the same rack for lowest-latency, highest-throughput inter-instance networking — the compute-side answer for tightly-coupled HPC workloads.</td></tr>
+        <tr><td><em class="hl">EBS-Optimized Instances</em></td><td>Provides dedicated throughput between the instance and EBS, separate from general network traffic — prevents I/O contention and delivers predictable disk performance.</td></tr>
+        <tr><td><em class="hl">Lambda Provisioned Concurrency</em></td><td>Keeps a pool of execution environments pre-initialized and ready, eliminating cold-start latency for latency-sensitive synchronous APIs (as opposed to default on-demand concurrency).</td></tr>
+        <tr><td><em class="hl">Lambda Memory ↔ CPU Scaling</em></td><td>CPU, network bandwidth, and disk throughput scale proportionally with configured memory — increasing memory is often the fix for a CPU-bound function running slowly, not just an "out of memory" fix.</td></tr>
+        <tr><td><em class="hl">Fargate vs EC2 Launch Type</em></td><td>Fargate abstracts the server entirely (less tuning control). EC2 launch type gives full control over instance family, placement groups, and GPU access — required when a workload needs specialized hardware.</td></tr>
+        <tr><td><em class="hl">Elastic Fabric Adapter (EFA)</em></td><td>A network interface (superset of ENA) for tightly-coupled HPC/distributed ML training, providing OS-bypass, ultra-low-latency inter-node communication across large clusters.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- D4 -->
+  <div class="tab-panel" id="d4">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">Purchasing Options Overview</em></td><td>On-Demand = no commitment, highest cost. Reserved = 1/3-yr commit, up to ~72% off. Savings Plans = flexible $/hr commitment, up to ~72% off. Spot = up to ~90% off, interruptible.</td></tr>
+        <tr><td><em class="hl">Compute vs EC2 Instance Savings Plans</em></td><td>Compute Savings Plans: flexible across instance family, region, and even compute type (EC2, Fargate, Lambda) — lower discount. EC2 Instance Savings Plans: locked to one family+region — deeper discount.</td></tr>
+        <tr><td><em class="hl">Spot for Fault-Tolerant Workloads</em></td><td>Best for batch jobs, CI/CD, big data, stateless containers — anything that tolerates a 2-minute interruption warning. Never use Spot alone for stateful, must-run-now workloads.</td></tr>
+        <tr><td><em class="hl">Dedicated Host Licensing</em></td><td>Needed specifically when software licensing is tied to physical sockets/cores (e.g. BYOL Windows Server, SQL Server, Oracle) — a Dedicated Instance does not expose that hardware visibility.</td></tr>
+        <tr><td><em class="hl">AWS Compute Optimizer</em></td><td>Analyzes CloudWatch utilization metrics and recommends rightsizing (or downsizing) over-provisioned EC2, ASG, Lambda, and EBS resources to cut idle cost.</td></tr>
+        <tr><td><em class="hl">Fargate Spot</em></td><td>Runs fault-tolerant ECS/EKS Fargate tasks at a discount versus standard Fargate pricing — the serverless-container equivalent of EC2 Spot.</td></tr>
+        <tr><td><em class="hl">Lambda vs Idle EC2</em></td><td>Lambda's pay-per-invocation/duration model beats EC2 for spiky, infrequent, or short-duration workloads — an always-on EC2 instance bills for idle time Lambda never charges for.</td></tr>
+        <tr><td><em class="hl">Scheduled Scale-In</em></td><td>Scheduled Scaling actions shrink ASG capacity during predictable low-traffic windows (nights/weekends) to avoid paying for idle compute outside business hours.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+<hr class="section-divider"/>
+
+<!-- ═══════════ COMPARISONS ═══════════ -->
+<section id="comparisons" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Key Comparisons</div>
+    <h2>Side-by-Side: The Exam's Favourite Traps</h2>
+    <p>Hover any table row to highlight it. These comparisons account for the majority of compute question distractors.</p>
+  </div>
+  <div class="cmp-grid">
+
+    <!-- 1 -->
+    <div class="cmp-block">
+      <h3>EC2 vs Lambda vs Containers (ECS/EKS)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>EC2</th><th>Lambda</th><th>ECS / EKS</th></tr></thead>
+        <tbody>
+          <tr><td>Management overhead</td><td>You patch/manage the OS</td><td>Fully managed, no servers</td><td>You manage orchestration (or Fargate for serverless)</td></tr>
+          <tr><td>Scaling</td><td>Manual or Auto Scaling Group</td><td>Automatic, per-request</td><td>Service Auto Scaling / Cluster Autoscaler</td></tr>
+          <tr><td>Max runtime per unit</td><td>Unlimited</td><td>15 minutes max</td><td>Unlimited</td></tr>
+          <tr><td>Pricing model</td><td>Per-second while running</td><td>Per-invocation + duration</td><td>Per-second (Fargate) or EC2 hourly</td></tr>
+          <tr><td>Cold start</td><td><span class="no">None</span></td><td><span class="yes">Possible</span></td><td>Minimal (Fargate has some)</td></tr>
+          <tr><td>Best for</td><td>Long-running, full control needed</td><td>Event-driven, spiky, short tasks</td><td>Portable microservices, containerized apps</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 2 -->
+    <div class="cmp-block">
+      <h3>On-Demand vs Reserved vs Savings Plans vs Spot</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>On-Demand</th><th>Reserved</th><th>Savings Plans</th><th>Spot</th></tr></thead>
+        <tbody>
+          <tr><td>Commitment</td><td>None</td><td>1 or 3 yr</td><td>1 or 3 yr, $/hr</td><td>None</td></tr>
+          <tr><td>Discount vs On-Demand</td><td>0%</td><td>Up to ~72%</td><td>Up to ~72%</td><td>Up to ~90%</td></tr>
+          <tr><td>Flexibility</td><td>Full</td><td>Locked (Standard) / flexible (Convertible)</td><td>Flexible across family, region, compute type</td><td>None — can be reclaimed</td></tr>
+          <tr><td>Interruption risk</td><td><span class="no">None</span></td><td><span class="no">None</span></td><td><span class="no">None</span></td><td><span class="yes">Yes, 2-min warning</span></td></tr>
+          <tr><td>Best for</td><td>Unpredictable, short-term</td><td>Steady-state predictable workloads</td><td>Flexible long-term commitment</td><td>Fault-tolerant, flexible-timing jobs</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 3 -->
+    <div class="cmp-block">
+      <h3>Reserved Instances: Standard vs Convertible</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>Standard RI</th><th>Convertible RI</th></tr></thead>
+        <tbody>
+          <tr><td>Discount</td><td>Higher — up to ~72%</td><td>Slightly lower — up to ~66%</td></tr>
+          <tr><td>Change instance family</td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td></tr>
+          <tr><td>Change OS / tenancy</td><td>Limited</td><td><span class="yes">Yes</span></td></tr>
+          <tr><td>Sell on RI Marketplace</td><td><span class="yes">Yes</span></td><td><span class="no">No</span></td></tr>
+          <tr><td>Best for</td><td>Fixed, unchanging workload</td><td>Workload that may evolve over time</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 4 -->
+    <div class="cmp-block">
+      <h3>ECS vs EKS</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>ECS</th><th>EKS</th></tr></thead>
+        <tbody>
+          <tr><td>Orchestrator</td><td>AWS-proprietary</td><td>Kubernetes (open-source, portable)</td></tr>
+          <tr><td>Control plane cost</td><td><span class="yes">Free</span></td><td>~$0.10/hr per cluster</td></tr>
+          <tr><td>Learning curve</td><td>Simpler, AWS-native</td><td>Steeper — needs K8s expertise</td></tr>
+          <tr><td>Portability</td><td>AWS-only</td><td>Multi-cloud / on-prem portable</td></tr>
+          <tr><td>Launch types</td><td>EC2 or Fargate</td><td>EC2 or Fargate</td></tr>
+          <tr><td>Best for</td><td>AWS-native teams wanting simplicity</td><td>Teams already on Kubernetes or needing portability</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 5 -->
+    <div class="cmp-block">
+      <h3>Fargate vs EC2 Launch Type</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>Fargate</th><th>EC2 Launch Type</th></tr></thead>
+        <tbody>
+          <tr><td>Server management</td><td><span class="yes">None — serverless</span></td><td>You manage/patch EC2 instances</td></tr>
+          <tr><td>Billing granularity</td><td>Per-second, per-task vCPU/memory</td><td>Per-second, per EC2 instance</td></tr>
+          <tr><td>Choose instance type</td><td><span class="no">No</span></td><td><span class="yes">Yes — any family</span></td></tr>
+          <tr><td>GPU / placement groups</td><td>Limited</td><td><span class="yes">Full support</span></td></tr>
+          <tr><td>Cost at high steady scale</td><td>Higher per-unit</td><td>Cheaper with Reserved/Savings Plans</td></tr>
+          <tr><td>Best for</td><td>Variable workloads, less ops</td><td>Steady-state, GPU or specialized hardware</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 6 -->
+    <div class="cmp-block">
+      <h3>Auto Scaling Policy Types</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Policy</th><th>How it Works</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr><td><em class="hl">Target Tracking</em></td><td>Maintains a metric at a target value (e.g. 50% CPU)</td><td>Most common — simple, self-adjusting</td></tr>
+          <tr><td><em class="hl">Step Scaling</em></td><td>Scales by defined step amounts based on alarm breach size</td><td>Fine-grained control over scaling magnitude</td></tr>
+          <tr><td><em class="hl">Scheduled Scaling</em></td><td>Scales at specific dates/times</td><td>Predictable patterns (e.g. business hours)</td></tr>
+          <tr><td><em class="hl">Predictive Scaling</em></td><td>ML forecasts traffic, scales ahead of demand</td><td>Recurring daily/weekly patterns — proactive not reactive</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 7 -->
+    <div class="cmp-block">
+      <h3>On-Demand vs Dedicated Instance vs Dedicated Host</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>On-Demand (shared)</th><th>Dedicated Instance</th><th>Dedicated Host</th></tr></thead>
+        <tbody>
+          <tr><td>Hardware isolation</td><td><span class="no">Shared</span></td><td><span class="yes">Dedicated physical server</span></td><td><span class="yes">Dedicated physical server</span></td></tr>
+          <tr><td>Visibility into sockets/cores</td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td></tr>
+          <tr><td>BYOL per-socket/core licensing</td><td><span class="no">Not supported</span></td><td><span class="no">Not supported</span></td><td><span class="yes">Supported</span></td></tr>
+          <tr><td>Relative cost</td><td>Lowest</td><td>Higher</td><td>Highest</td></tr>
+          <tr><td>Best for</td><td>General workloads</td><td>Compliance requiring dedicated hardware</td><td>Licensing tied to physical cores/sockets</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 8 -->
+    <div class="cmp-block">
+      <h3>Spot Allocation Strategies</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Strategy</th><th>How it Chooses Capacity</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr><td><em class="hl">Lowest Price</em></td><td>Picks pools with the lowest current price</td><td>Cost-sensitive, short-lived batch jobs</td></tr>
+          <tr><td><em class="hl">Capacity-Optimized</em></td><td>Picks pools with the most spare capacity (lowest interruption risk)</td><td>Long-running or interruption-sensitive workloads</td></tr>
+          <tr><td><em class="hl">Diversified</em></td><td>Spreads evenly across all specified pools</td><td>Balanced cost and reliability</td></tr>
+          <tr><td><em class="hl">Price-Capacity-Optimized</em></td><td>Balances low price AND low interruption risk</td><td>AWS-recommended default for most Spot workloads</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+  </div><!-- end cmp-grid -->
+</section>
+<hr class="section-divider"/>
+
+<!-- ═══════════ QUIZ ═══════════ -->
+<section id="quiz" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Practice Exam</div>
+    <h2>30 Exam-Style Questions</h2>
+    <p>Pick the best answer. Each question shows instant feedback and a full explanation. Covers EC2, Lambda, ECS/EKS, and Auto Scaling.</p>
+  </div>
+
+  <div id="quiz-wrap">
+    <div class="qhdr">
+      <div class="q-prog-txt" id="qprog">Question 1 of 30</div>
+      <div class="q-score-pill" id="qscore">Score: 0 / 0</div>
+    </div>
+    <div class="pbar-bg"><div class="pbar-fg" id="qbar" style="width:0%"></div></div>
+
+    <div class="q-card" id="qcard">
+      <div class="q-domain-tag" id="qdomain"></div>
+      <div class="q-text" id="qtext"></div>
+      <div class="q-opts" id="qopts"></div>
+      <div class="q-expl" id="qexpl"></div>
+      <button class="q-next" id="qnext" onclick="nextQ()">Next Question →</button>
+    </div>
+
+    <div class="q-results" id="qresults">
+      <div class="r-big" id="rscore"></div>
+      <div class="r-of">out of 30</div>
+      <div class="r-pct" id="rpct"></div>
+      <div class="r-msg" id="rmsg"></div>
+      <div class="r-sub" id="rsub"></div>
+      <button class="r-restart" onclick="restartQuiz()">🔄 Retake Quiz</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  AWS SAA-C03 Compute Master Guide &nbsp;·&nbsp; All 4 Domains &nbsp;·&nbsp; 8 Comparisons &nbsp;·&nbsp; 30 Questions &nbsp;·&nbsp; <span>Good Luck! 🚀</span>
+</footer>
+
+<script>
+// ── TABS ──
+function tab(e, id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// ── QUIZ DATA ──
+const QS = [
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A vulnerability in a web app running on EC2 lets an attacker perform SSRF requests. With IMDSv1 enabled, this could expose the instance's IAM role credentials. What is the correct hardening step?",
+    opts:["Remove the instance profile entirely so no credentials exist","Enforce IMDSv2, which requires a session token obtained via a PUT request that SSRF payloads typically can't replicate","Move the instance to a public subnet with a stricter Security Group","Rotate the IAM role's access keys daily"],
+    ans:1,
+    expl:"<strong>IMDSv2</strong> requires a session token fetched via a PUT request before any GET to the metadata service will respond. Most SSRF vulnerabilities can only make simple GET requests, so they can't complete the IMDSv2 handshake — mitigating credential theft that IMDSv1 (token-less) was vulnerable to."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"An ECS task needs permission for its application code to read objects from a specific S3 bucket. The container image is also pulled from a private ECR repository. Which two IAM roles are involved, and what does each control?",
+    opts:["Only the Task Role is needed; it covers both S3 access and ECR image pulls","Task Role controls what the app code can do (S3 access); Task Execution Role controls what the ECS agent can do (pull from ECR, write logs)","Task Execution Role controls app permissions; Task Role controls infrastructure actions","Only the Task Execution Role is needed; ECS merges both permission sets automatically"],
+    ans:1,
+    expl:"<strong>Task Role</strong> = permissions the running application/container code assumes (e.g., <code>s3:GetObject</code> on a bucket). <strong>Task Execution Role</strong> = permissions the ECS agent itself uses to pull the container image from ECR and push logs to CloudWatch. They are separate, commonly-confused roles."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"A batch-processing workload is stateless, fault-tolerant, and can run whenever spare capacity is available, with no strict deadline. What is the most cost-effective EC2 purchasing option?",
+    opts:["Reserved Instances (1-year Standard)","On-Demand Instances","Spot Instances","Dedicated Hosts"],
+    ans:2,
+    expl:"<strong>Spot Instances</strong> offer up to ~90% off On-Demand pricing and are ideal for fault-tolerant, flexible-timing workloads like batch processing, since occasional 2-minute-warning interruptions don't break the job. Reserved/Dedicated Hosts are for steady-state or licensing needs, not the cheapest option here."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A Kubernetes pod running on EKS needs permission to call DynamoDB, but other pods on the same worker node should NOT have that permission. What is the correct approach?",
+    opts:["Attach a broad IAM role to the EC2 worker node covering all pods' needs","Use IAM Roles for Service Accounts (IRSA) to scope a narrow IAM role to just that pod's service account","Store AWS access keys as a Kubernetes Secret in that pod only","Use a Security Group rule to restrict DynamoDB access to that pod's IP"],
+    ans:1,
+    expl:"<strong>IRSA (IAM Roles for Service Accounts)</strong> lets individual pods assume a specific, narrowly-scoped IAM role via their Kubernetes service account — rather than sharing the broader IAM role attached to the underlying EC2 worker node. This is the exam-preferred least-privilege pattern for EKS."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"An Auto Scaling Group uses the default EC2 status check as its health check type. Instances are passing EC2 status checks but the application inside is deadlocked and returning HTTP 500 errors. What will the ASG do?",
+    opts:["Automatically detect the HTTP 500 errors and replace the instance","Do nothing — EC2 status checks don't inspect application-level health, so the unhealthy instance stays in service","Immediately terminate the entire Auto Scaling Group","Trigger a CloudWatch alarm that pauses all scaling activity"],
+    ans:1,
+    expl:"<strong>EC2 status checks only catch hardware/OS/network-level failures</strong>, not application errors. To catch HTTP 500s, the ASG's health check type must be changed to <strong>ELB</strong>, so it uses the load balancer's target health checks (which do inspect the application) to decide whether to replace an instance."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A team is building a distributed ML training job across dozens of GPU instances that requires extremely low-latency, OS-bypass communication between nodes. Which networking feature is designed for this?",
+    opts:["Enhanced Networking (ENA)","Elastic Fabric Adapter (EFA)","VPC Peering between instances","Placement Group (Spread)"],
+    ans:1,
+    expl:"<strong>Elastic Fabric Adapter (EFA)</strong> is a network interface built on top of ENA specifically for tightly-coupled HPC and distributed ML training. It provides OS-bypass communication for ultra-low latency across large clusters — standard ENA doesn't offer OS-bypass."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"A company runs a fleet of Windows Server instances licensed per physical core under a Bring-Your-Own-License (BYOL) agreement. Which EC2 option is required to remain compliant?",
+    opts:["On-Demand Instances with any instance type","Dedicated Instances","Dedicated Hosts, which expose visibility into physical sockets and cores","Reserved Instances with Convertible offering type"],
+    ans:2,
+    expl:"<strong>Dedicated Hosts</strong> give full visibility into the physical server's sockets and cores, which is required to remain compliant with per-core/per-socket BYOL licensing (common for Windows Server, SQL Server, Oracle). Dedicated Instances provide hardware isolation but not that visibility."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"An Auto Scaling Group launches new instances during a traffic spike, but the application takes 3 minutes to warm caches before it can safely serve traffic — during which it's marked healthy prematurely. What ASG feature solves this?",
+    opts:["Target tracking scaling policy","A launch lifecycle hook that keeps the instance in the Pending state until warm-up finishes","Increasing the minimum capacity of the ASG","A larger cooldown period on the scaling policy"],
+    ans:1,
+    expl:"A <strong>lifecycle hook on the launch (Pending) state</strong> pauses the instance before it's marked InService, allowing a custom warm-up script to complete first. Without it, the ASG marks the instance healthy as soon as it passes basic health checks, even if the app isn't actually ready."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"An in-memory caching layer for a high-traffic application needs to hold a very large working set in RAM with minimal disk I/O. Which EC2 instance family best fits this?",
+    opts:["C family (Compute Optimized)","R or X family (Memory Optimized)","I family (Storage Optimized)","T family (Burstable)"],
+    ans:1,
+    expl:"<strong>Memory Optimized instances (R/X family)</strong> provide a high RAM-to-vCPU ratio, ideal for in-memory caches, in-memory databases, and large working sets. Compute Optimized (C) prioritizes vCPU performance instead; Storage Optimized (I) prioritizes local NVMe throughput."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A Lambda function needs a database password at runtime. The password must rotate automatically every 30 days without any code changes to fetch a new value. Which service should store the credential?",
+    opts:["Hardcoded in the Lambda function's environment variables","AWS Secrets Manager, using its automatic rotation feature","SSM Parameter Store as a plain String parameter","Embedded in the deployment package as a config file"],
+    ans:1,
+    expl:"<strong>AWS Secrets Manager</strong> supports automatic credential rotation on a schedule (e.g., every 30 days) with built-in integration for RDS and other databases — the function fetches the current secret at runtime, so no code change is needed when it rotates. Parameter Store SecureString is cheaper but has no native rotation."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"A company runs a mix of EC2, Fargate, and Lambda across multiple accounts and wants a single flexible spend-based commitment that applies a discount no matter which compute type or instance family they use. What should they purchase?",
+    opts:["EC2 Instance Savings Plans","Standard Reserved Instances","Compute Savings Plans","Convertible Reserved Instances"],
+    ans:2,
+    expl:"<strong>Compute Savings Plans</strong> apply a $/hour commitment across any instance family, region, OS, tenancy, and even compute type (EC2, Fargate, Lambda) — maximum flexibility at a slightly lower discount than EC2 Instance Savings Plans, which lock in one instance family and region."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A Lambda function is invoked asynchronously by S3 events. Occasionally the function fails even after AWS's automatic retries. What should be configured to ensure failed events aren't silently lost?",
+    opts:["Increase the function's timeout to 15 minutes","Configure a Dead Letter Queue (DLQ) or an on-failure destination","Switch the function to synchronous invocation","Enable Provisioned Concurrency"],
+    ans:1,
+    expl:"Asynchronous Lambda invocations retry automatically (twice, by default) on failure. After retries are exhausted, the event is dropped unless a <strong>Dead Letter Queue (SQS/SNS) or on-failure destination</strong> is configured to capture it for investigation or reprocessing."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A synchronous API backed by Lambda must respond with consistently low latency and cannot tolerate occasional cold-start delays. What should be configured?",
+    opts:["Increase the function's memory allocation only","Enable Provisioned Concurrency to keep execution environments pre-initialized","Switch the function to asynchronous invocation","Add a Dead Letter Queue to the function"],
+    ans:1,
+    expl:"<strong>Provisioned Concurrency</strong> pre-initializes a specified number of execution environments so they're ready to respond immediately, eliminating cold-start latency for latency-sensitive synchronous workloads. Increasing memory alone helps runtime speed but doesn't remove cold starts."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"An ECS service running on Fargate handles a fault-tolerant, non-critical background processing workload. What is the most cost-effective way to run these tasks?",
+    opts:["Standard Fargate pricing with a Compute Savings Plan","Fargate Spot, which discounts fault-tolerant Fargate tasks","Migrate to EC2 launch type with Spot Instances only","Reserved Instances applied to the Fargate tasks"],
+    ans:1,
+    expl:"<strong>Fargate Spot</strong> is the serverless-container equivalent of EC2 Spot — it discounts Fargate task pricing for fault-tolerant workloads that can handle interruption. Reserved Instances don't apply directly to Fargate pricing; Savings Plans help but don't discount as deeply as Spot for interruptible work."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"An administrator needs to apply OS security patches across a fleet of 200 EC2 instances on a recurring schedule, without manually SSHing into each one. What should be used?",
+    opts:["AWS Systems Manager Patch Manager", "A cron job installed via a bootstrap script on each instance","Manual SSH sessions scheduled via a calendar reminder","AWS Config rules to flag unpatched instances"],
+    ans:0,
+    expl:"<strong>SSM Patch Manager</strong> automates OS patching across a fleet on a defined schedule (via Maintenance Windows), with no SSH access required — it uses the SSM agent already running on managed instances, and provides full compliance reporting."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"During a scale-out event, new EC2 instances take 8 minutes to boot and initialize application dependencies before they can serve traffic — too slow for sudden traffic spikes. What ASG feature reduces this scale-out time?",
+    opts:["Predictive scaling policy","Warm pools, which keep pre-initialized instances ready outside the ASG","Step scaling with larger step adjustments","A longer default cooldown period"],
+    ans:1,
+    expl:"<strong>Warm pools</strong> keep a set of pre-initialized (stopped or running) instances outside the live ASG capacity. When a scale-out event occurs, the ASG attaches already-booted instances from the warm pool instead of launching completely cold, dramatically cutting time-to-serve."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"An application requires GPU acceleration for real-time video transcoding and must have full control over the underlying instance type and placement group. Which compute approach is correct?",
+    opts:["AWS Fargate, which supports all EC2 instance types transparently","ECS or EKS using the EC2 launch type, selecting a GPU-accelerated (P/G family) instance","AWS Lambda with increased memory allocation","Fargate Spot for GPU workloads"],
+    ans:1,
+    expl:"<strong>Fargate has limited support for GPU and specialized hardware</strong> and no control over instance family or placement groups. The <strong>EC2 launch type</strong> gives full control to select GPU-accelerated instance families (P/G) and use placement groups for co-location, which this workload requires."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A Lambda function's environment variables contain a third-party API key. What is the recommended way to protect this value at rest beyond the default encryption?",
+    opts:["Store it as plain text since Lambda environment variables are not persisted to disk","Encrypt it with a customer-managed KMS key using Lambda's encryption helpers","Move it into the function's deployment package as a hardcoded constant","Disable encryption entirely to simplify debugging"],
+    ans:1,
+    expl:"Lambda encrypts environment variables at rest with an AWS-managed key by default, but for sensitive values like API keys, using a <strong>customer-managed KMS key with encryption helpers</strong> gives tighter control, auditability via CloudTrail, and prevents the value from being visible in plaintext in the console."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A company wants their ECS service to automatically maintain a desired task count, redistribute tasks across AZs, and replace any task that fails its health check — without managing individual EC2 instances directly. What provides this?",
+    opts:["The ECS service scheduler","A manually configured CloudWatch alarm with an SNS notification","AWS Batch job queues","A Lambda function polling task health every minute"],
+    ans:0,
+    expl:"The <strong>ECS service scheduler</strong> is the container equivalent of an Auto Scaling Group — it maintains the desired task count, spreads tasks across AZs for resilience, and automatically replaces tasks that fail health checks, all without manual intervention."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A team wants the best price-performance for a general compute workload that has been recompiled to run on ARM64. Which instance option should they choose?",
+    opts:["Standard x86 On-Demand instances","AWS Graviton-based instances","GPU-accelerated P family instances","Dedicated Hosts for consistent performance"],
+    ans:1,
+    expl:"<strong>AWS Graviton</strong> processors (ARM-based, AWS-designed) offer up to ~40% better price-performance than comparable x86 instances for compatible, recompiled workloads. This is the standard exam signal whenever a question emphasizes 'best price-performance.'"
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"AWS Compute Optimizer reports that several EC2 instances are consistently running at 8% CPU utilization on an m5.2xlarge. What is the most direct cost action?",
+    opts:["Leave the instances as-is since utilization doesn't affect billing","Rightsize down to a smaller instance type based on Compute Optimizer's recommendation","Switch the instances to Dedicated Hosts","Enable Provisioned Concurrency on the instances"],
+    ans:1,
+    expl:"<strong>AWS Compute Optimizer</strong> analyzes CloudWatch utilization metrics and recommends rightsizing over-provisioned resources. An instance sitting at 8% CPU is a strong candidate for downsizing to a smaller, cheaper instance type without materially affecting performance."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"An ECS task's application code needs to read from exactly one S3 bucket and nothing else. The current Task Role grants s3:* on all resources (*). What is the correct remediation?",
+    opts:["Leave it as-is since ECS tasks are already network-isolated","Scope the Task Role's policy to only the specific S3 actions and the exact bucket ARN needed","Remove the Task Role entirely and rely on the Task Execution Role instead","Add a Security Group rule restricting outbound traffic to S3's IP range"],
+    ans:1,
+    expl:"This is a <strong>least-privilege</strong> question. The Task Role's IAM policy should be scoped down to only the specific actions (e.g. <code>s3:GetObject</code>) and the exact bucket ARN the application actually needs — not a wildcard grant across all S3 resources."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"An EC2 instance experiences an underlying hardware failure detected by a system status check. The workload cannot tolerate manual intervention to recover. What AWS feature handles this automatically?",
+    opts:["EC2 Auto Recovery, triggered by a CloudWatch alarm on StatusCheckFailed_System","Auto Scaling Group minimum capacity enforcement","AWS Backup restoring from the latest snapshot","Manual instance stop and start by an administrator"],
+    ans:0,
+    expl:"<strong>EC2 Auto Recovery</strong> uses a CloudWatch alarm on the <code>StatusCheckFailed_System</code> metric to automatically migrate the instance to new underlying hardware while preserving its instance ID, private IP address, and EBS volume attachments — no manual action required."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A database instance is showing inconsistent disk I/O performance that correlates with spikes in network traffic on the same instance. What EC2 feature addresses this?",
+    opts:["Placement groups (Cluster type)","EBS-optimized instance configuration, which provides dedicated bandwidth to EBS separate from network traffic","Enhanced Networking (ENA)","Provisioned Concurrency"],
+    ans:1,
+    expl:"<strong>EBS-optimized instances</strong> provide dedicated throughput between the instance and its EBS volumes, separate from the instance's general network traffic — preventing contention that causes inconsistent disk I/O performance when network usage spikes."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"A short, infrequent data-processing job runs for about 2 minutes, twice a day. Which compute option minimizes cost compared to keeping an EC2 instance running continuously?",
+    opts:["An always-on t3.micro On-Demand instance","AWS Lambda, billed per-invocation and per-duration only while running","A Reserved Instance sized for peak load","A Dedicated Host reserved for the job"],
+    ans:1,
+    expl:"<strong>Lambda's pay-per-invocation/duration model</strong> only bills for the ~2 minutes the job actually runs, twice daily — versus an EC2 instance that bills for 24/7 uptime regardless of whether it's processing anything. For short, infrequent workloads, Lambda is almost always cheaper."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"An EKS cluster's worker node fails unexpectedly. What ensures the cluster automatically launches a replacement node and reschedules the affected pods without manual intervention?",
+    opts:["A manually triggered kubectl rollout restart","Cluster Autoscaler or Karpenter managing multi-AZ managed node groups","Increasing the EKS control plane's compute capacity","AWS Backup restoring the node from a snapshot"],
+    ans:1,
+    expl:"<strong>Cluster Autoscaler / Karpenter</strong> monitor node health and pod scheduling pressure across multi-AZ managed node groups, automatically replacing failed nodes and rescheduling affected pods — the EKS equivalent of an Auto Scaling Group's self-healing behavior."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A Lambda function's resource-based policy allows API Gateway to invoke it. Separately, the function's execution role grants read access to a DynamoDB table. What does each of these control?",
+    opts:["Both control the same thing — who can invoke the function","The resource-based policy controls who/what can invoke the function; the execution role controls what the function itself is allowed to do","The execution role controls invocation; the resource-based policy controls DynamoDB access","Resource-based policies don't apply to Lambda functions"],
+    ans:1,
+    expl:"The <strong>resource-based (function) policy</strong> determines who or what is allowed to invoke the function (e.g., API Gateway, S3, EventBridge). The <strong>execution role</strong> is the IAM role the function assumes at runtime, controlling what AWS APIs the function's code itself can call."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"A company wants to run a mixed-instance-type Spot fleet for a long-running, interruption-sensitive stream-processing job and wants to minimize the chance of simultaneous interruption. Which Spot allocation strategy should they choose?",
+    opts:["Lowest Price","Diversified","Capacity-Optimized","Fixed on a single instance type"],
+    ans:2,
+    expl:"<strong>Capacity-Optimized</strong> allocation selects Spot pools with the most available spare capacity, which statistically have the lowest chance of interruption — the right choice for long-running or interruption-sensitive workloads. Lowest Price optimizes purely for cost, ignoring interruption risk."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A Lambda function performing image processing is CPU-bound and running slowly, even though it never hits an out-of-memory error. What is a likely effective fix?",
+    opts:["Decrease the memory allocation to reduce cost","Increase the memory allocation, since CPU and network bandwidth scale proportionally with memory in Lambda","Switch the function to asynchronous invocation","Add a Dead Letter Queue to catch slow invocations"],
+    ans:1,
+    expl:"In Lambda, <strong>CPU power, network bandwidth, and disk throughput all scale proportionally with the configured memory</strong> — not just RAM capacity. A CPU-bound function that never runs out of memory can often be sped up simply by increasing its memory setting, which also increases allocated vCPU power."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"An ECS task needs its own dedicated Elastic Network Interface (ENI) and its own Security Group, independent of the underlying EC2 host's network stack. Which ECS network mode provides this?",
+    opts:["bridge mode","host mode","awsvpc mode","none mode"],
+    ans:2,
+    expl:"<strong>awsvpc network mode</strong> gives each task its own ENI with its own private IP address and its own Security Group — the same level of network isolation as an EC2 instance. It's required for Fargate tasks and is the recommended mode for EC2 launch type when task-level network isolation matters."
+  }
+];
+
+let curQ = 0, score = 0, answered = 0;
+
+function renderQ() {
+  const q = QS[curQ];
+  const letters = ['A','B','C','D'];
+  document.getElementById('qprog').textContent = `Question ${curQ+1} of 30`;
+  document.getElementById('qscore').textContent = `Score: ${score} / ${answered}`;
+  document.getElementById('qbar').style.width = `${(curQ/30)*100}%`;
+  document.getElementById('qdomain').textContent = q.domain;
+  document.getElementById('qtext').textContent = q.q;
+
+  const opts = document.getElementById('qopts');
+  opts.innerHTML = '';
+  q.opts.forEach((o,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-opt';
+    btn.innerHTML = `<span class="opt-ltr">${letters[i]}</span><span>${o}</span>`;
+    btn.addEventListener('click', () => pick(i, q.ans, q.expl));
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('qexpl').className = 'q-expl';
+  document.getElementById('qexpl').innerHTML = '';
+  document.getElementById('qnext').className = 'q-next';
+}
+
+function pick(chosen, correct, expl) {
+  const btns = document.querySelectorAll('.q-opt');
+  btns.forEach(b => b.disabled = true);
+  btns[chosen].classList.add(chosen === correct ? 'correct' : 'wrong');
+  btns[correct].classList.add('correct');
+  if (chosen === correct) score++;
+  answered++;
+  document.getElementById('qscore').textContent = `Score: ${score} / ${answered}`;
+  const el = document.getElementById('qexpl');
+  el.innerHTML = expl;
+  el.className = 'q-expl show';
+  const nb = document.getElementById('qnext');
+  nb.textContent = curQ < 29 ? 'Next Question →' : 'See My Results →';
+  nb.className = 'q-next show';
+}
+
+function nextQ() {
+  curQ++;
+  if (curQ >= 30) {
+    showResults();
+  } else {
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById('qcard').style.display = 'none';
+  document.getElementById('qbar').style.width = '100%';
+  document.getElementById('qprog').textContent = 'Quiz Complete!';
+  const pct = Math.round((score/30)*100);
+  document.getElementById('qscore').textContent = `Final Score: ${score}/30 (${pct}%)`;
+  document.getElementById('rscore').textContent = score;
+  document.getElementById('rpct').textContent = `${pct}% — ${pct >= 72 ? 'Passing threshold met ✅' : 'AWS passing score is ~72%'}`;
+  let msg, sub;
+  if (pct >= 87) {
+    msg = '🎯 Exam Ready!';
+    sub = 'Excellent score. Your networking knowledge is solid for the SAA-C03 exam. Keep this momentum!';
+  } else if (pct >= 72) {
+    msg = '💪 On Track to Pass!';
+    sub = 'Good foundation. Review the questions you missed and revisit those comparison tables to push even higher.';
+  } else if (pct >= 50) {
+    msg = '📚 Good Progress — Keep Going!';
+    sub = 'You are making progress. Focus on the domain detail tabs and all 9 comparison tables, then retake the quiz.';
+  } else {
+    msg = '🔄 More Study Time Needed';
+    sub = 'Start with the domain cards, read each table carefully, and then retake. You will improve significantly!';
+  }
+  document.getElementById('rmsg').textContent = msg;
+  document.getElementById('rsub').textContent = sub;
+  document.getElementById('qresults').className = 'q-results show';
+}
+
+function restartQuiz() {
+  curQ = 0; score = 0; answered = 0;
+  document.getElementById('qresults').className = 'q-results';
+  document.getElementById('qcard').style.display = '';
+  renderQ();
+}
+
+renderQ();
+</script>
+</body>
+</html>

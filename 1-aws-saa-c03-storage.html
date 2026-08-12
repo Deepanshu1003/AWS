@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AWS SAA-C03 — Storage Master Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --navy-900:#0D1B2A;--navy-800:#162232;--navy-700:#1E3045;--navy-600:#2B4260;
+  --orange:#FF9900;--orange-lt:#FFB84D;--orange-glow:rgba(255,153,0,.10);--orange-glow2:rgba(255,153,0,.18);
+  --text-1:#EEF2F7;--text-2:#8AA8C4;--text-3:#4D6A84;
+  --green:#3DC97C;--red:#E84040;--blue:#4A9EE0;--purple:#9B7AE8;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--navy-900);color:var(--text-1);font-family:'Inter',sans-serif;line-height:1.65;font-size:15px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--navy-900)}
+::-webkit-scrollbar-thumb{background:var(--navy-600);border-radius:3px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;background:rgba(13,27,42,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--navy-700);display:flex;align-items:center;padding:0 2rem;height:54px}
+.nav-brand{font-family:'Outfit',sans-serif;font-weight:800;font-size:1rem;color:var(--orange);text-decoration:none;letter-spacing:.03em;white-space:nowrap;padding-right:1.5rem;border-right:1px solid var(--navy-700);margin-right:1rem}
+.nav-brand span{font-weight:400;color:var(--text-2);font-size:.85rem}
+.nav-links{display:flex;overflow-x:auto;gap:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-family:'Inter',sans-serif;font-size:.75rem;font-weight:600;color:var(--text-2);text-decoration:none;padding:.5rem 1rem;border-bottom:2px solid transparent;letter-spacing:.06em;text-transform:uppercase;transition:color .2s,border-color .2s;white-space:nowrap}
+.nav-links a:hover{color:var(--orange);border-bottom-color:var(--orange)}
+
+/* HERO */
+.hero{padding:5.5rem 2rem 4.5rem;text-align:center;background:radial-gradient(ellipse 80% 40% at 50% -10%,rgba(255,153,0,.10) 0%,transparent 70%),linear-gradient(180deg,#0D1B2A 0%,#111f30 100%);border-bottom:1px solid var(--navy-700)}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin-bottom:1.25rem;display:inline-flex;align-items:center;gap:.6rem}
+.eyebrow::before,.eyebrow::after{content:'';flex:1;height:1px;background:var(--navy-700);width:40px}
+.hero h1{font-family:'Outfit',sans-serif;font-size:clamp(2.2rem,6vw,4rem);font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{color:var(--text-2);font-size:1.05rem;max-width:580px;margin:0 auto 2rem}
+.badges{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.badge{background:var(--navy-800);border:1px solid var(--navy-700);border-radius:20px;padding:.3rem .9rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-2)}
+.badge b{color:var(--orange-lt)}
+
+/* SECTION */
+.sec{padding:4.5rem 2rem;max-width:1160px;margin:0 auto}
+.sec-hdr{margin-bottom:2.25rem}
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem}
+.sec-hdr h2{font-family:'Outfit',sans-serif;font-weight:700;font-size:clamp(1.4rem,3vw,1.9rem);color:var(--text-1)}
+.sec-hdr p{color:var(--text-2);margin-top:.4rem;font-size:.92rem}
+.section-divider{border:none;border-top:1px solid var(--navy-700)}
+
+/* DOMAIN CARDS */
+.domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+.dcard{background:var(--navy-800);border:1px solid var(--navy-700);border-radius:14px;padding:1.6rem 1.4rem;border-top:3px solid var(--orange);transition:transform .22s,box-shadow .22s}
+.dcard:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(255,153,0,.12)}
+.dcard-num{font-family:'Outfit',sans-serif;font-size:2.4rem;font-weight:800;color:var(--orange);opacity:.25;line-height:1}
+.dcard h3{font-family:'Outfit',sans-serif;font-weight:700;font-size:.95rem;margin:.45rem 0 .2rem;color:var(--text-1)}
+.dcard-pct{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--orange-lt);font-weight:600;margin-bottom:.65rem}
+.dcard p{font-size:.82rem;color:var(--text-2);line-height:1.55}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--navy-700);margin-bottom:1.75rem;flex-wrap:wrap;gap:0}
+.tab-btn{background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;font-size:.82rem;color:var(--text-2);padding:.7rem 1.2rem;border-bottom:2px solid transparent;letter-spacing:.02em;transition:color .2s,border-color .2s;white-space:nowrap}
+.tab-btn:hover{color:var(--orange-lt)}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--navy-700);margin-bottom:1.5rem}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+thead th{background:var(--navy-700);font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);padding:.85rem 1.1rem;text-align:left;font-weight:600}
+tbody td{padding:.8rem 1.1rem;border-bottom:1px solid var(--navy-700);color:var(--text-1);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--orange-glow2)}
+em.hl{font-style:normal;color:var(--orange-lt);font-weight:600}
+code{font-family:'JetBrains Mono',monospace;font-size:.75rem;background:var(--navy-700);padding:.12em .4em;border-radius:4px;color:var(--orange-lt)}
+.yes{color:var(--green);font-weight:600}
+.no{color:var(--red);font-weight:600}
+.note{color:var(--blue);font-weight:600}
+
+/* STORAGE CLASS PILLS */
+.sc-pill{display:inline-block;padding:.12em .55em;border-radius:4px;font-size:.72rem;font-weight:700;font-family:'JetBrains Mono',monospace;margin-right:.25rem}
+.sc-hot{background:rgba(232,64,64,.18);color:#FF6B6B}
+.sc-warm{background:rgba(255,153,0,.18);color:var(--orange-lt)}
+.sc-cold{background:rgba(74,158,224,.18);color:var(--blue)}
+.sc-freeze{background:rgba(155,122,232,.18);color:var(--purple)}
+
+/* COMPARISON */
+.cmp-grid{display:grid;grid-template-columns:1fr;gap:2.5rem}
+.cmp-block h3{font-family:'Outfit',sans-serif;font-weight:700;font-size:.95rem;color:var(--orange);margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+.cmp-block h3::before{content:'▶';font-size:.6rem;color:var(--orange-lt)}
+
+/* QUIZ */
+#quiz-wrap{max-width:780px;margin:0 auto}
+.qhdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem}
+.q-prog-txt{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--text-2)}
+.q-score-pill{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:var(--navy-800);border:1px solid var(--navy-700);padding:.25rem .9rem;border-radius:20px;color:var(--orange)}
+.pbar-bg{height:5px;background:var(--navy-700);border-radius:3px;margin-bottom:1.75rem;overflow:hidden}
+.pbar-fg{height:100%;background:var(--orange);border-radius:3px;transition:width .4s ease}
+.q-card{background:var(--navy-800);border:1px solid var(--navy-700);border-radius:16px;padding:2rem 1.75rem}
+.q-domain-tag{font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:1rem}
+.q-text{font-family:'Outfit',sans-serif;font-size:1.08rem;font-weight:600;color:var(--text-1);line-height:1.5;margin-bottom:1.6rem}
+.q-opts{display:flex;flex-direction:column;gap:.65rem}
+.q-opt{background:var(--navy-700);border:1px solid transparent;border-radius:10px;padding:.85rem 1.1rem;color:var(--text-1);font-size:.88rem;cursor:pointer;text-align:left;transition:border-color .18s,background .18s;display:flex;align-items:flex-start;gap:.75rem;font-family:'Inter',sans-serif}
+.q-opt:hover:not(:disabled){border-color:var(--orange);background:var(--orange-glow)}
+.opt-ltr{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--orange);background:var(--navy-900);border-radius:4px;padding:.1em .45em;flex-shrink:0;margin-top:2px}
+.q-opt.correct{background:rgba(61,201,124,.1);border-color:var(--green)}
+.q-opt.correct .opt-ltr{color:var(--green);background:rgba(61,201,124,.15)}
+.q-opt.wrong{background:rgba(232,64,64,.08);border-color:var(--red);color:var(--text-2)}
+.q-opt.wrong .opt-ltr{color:var(--red);background:rgba(232,64,64,.12)}
+.q-opt:disabled{cursor:not-allowed}
+.q-expl{display:none;margin-top:1.1rem;padding:.9rem 1.1rem;background:var(--navy-900);border-left:3px solid var(--orange);border-radius:0 8px 8px 0;font-size:.85rem;color:var(--text-2);line-height:1.6}
+.q-expl.show{display:block}
+.q-expl strong{color:var(--orange-lt)}
+.q-next{display:none;margin-top:1.35rem;background:var(--orange);color:var(--navy-900);border:none;border-radius:8px;padding:.7rem 2rem;font-family:'Outfit',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;transition:background .2s}
+.q-next:hover{background:var(--orange-lt)}
+.q-next.show{display:inline-block}
+.q-results{display:none;text-align:center;padding:3.5rem 2rem;background:var(--navy-800);border:1px solid var(--navy-700);border-radius:16px}
+.q-results.show{display:block}
+.r-big{font-family:'Outfit',sans-serif;font-size:5.5rem;font-weight:800;color:var(--orange);line-height:1}
+.r-of{color:var(--text-2);font-size:.85rem;margin:.25rem 0 .5rem}
+.r-pct{font-family:'JetBrains Mono',monospace;font-size:1.2rem;color:var(--orange-lt);margin-bottom:1.5rem}
+.r-msg{font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:700;color:var(--text-1);margin-bottom:.4rem}
+.r-sub{color:var(--text-2);font-size:.9rem;max-width:440px;margin:0 auto 2rem}
+.r-restart{background:var(--orange);color:var(--navy-900);border:none;border-radius:8px;padding:.75rem 2.5rem;font-family:'Outfit',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;transition:background .2s}
+.r-restart:hover{background:var(--orange-lt)}
+footer{border-top:1px solid var(--navy-700);padding:1.75rem;text-align:center;color:var(--text-3);font-size:.78rem}
+footer span{color:var(--orange)}
+@media(max-width:640px){.sec{padding:3rem 1rem}.hero{padding:3.5rem 1rem 3rem}nav{padding:0 1rem}.q-card{padding:1.25rem 1rem}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">⬡ AWS Storage <span>SAA-C03</span></a>
+  <div class="nav-links">
+    <a href="#domains">Domains</a>
+    <a href="#details">Details</a>
+    <a href="#comparisons">Comparisons</a>
+    <a href="#quiz">Quiz ×30</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">AWS Certified Solutions Architect Associate — SAA-C03</div>
+  <h1>Storage<br/><em>Master Guide</em></h1>
+  <p class="hero-sub">Complete coverage of S3, EBS, EFS, FSx, Storage Gateway, Snow Family and more — across all 4 exam domains with 30 interactive practice questions.</p>
+  <div class="badges">
+    <div class="badge">S3 <b>+ 7 Classes</b></div>
+    <div class="badge">EBS <b>+ 6 Types</b></div>
+    <div class="badge">EFS / FSx <b>× 4</b></div>
+    <div class="badge">Comparisons <b>× 9</b></div>
+    <div class="badge">Quiz <b>× 30</b></div>
+  </div>
+</div>
+
+<!-- DOMAIN OVERVIEW -->
+<section id="domains" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Exam Blueprint</div>
+    <h2>How Storage Maps Across All 4 Domains</h2>
+    <p>Storage topics appear in every exam domain — the right service depends on which lens the question is testing.</p>
+  </div>
+  <div class="domain-grid">
+    <div class="dcard">
+      <div class="dcard-num">01</div>
+      <h3>Design Secure Architectures</h3>
+      <div class="dcard-pct">30% of exam</div>
+      <p>S3 bucket policies, Block Public Access, encryption types (SSE-S3, SSE-KMS, SSE-C, CSE), Object Lock, pre-signed URLs, VPC Gateway Endpoints for S3, IAM vs bucket policies, MFA Delete.</p>
+    </div>
+    <div class="dcard">
+      <div class="dcard-num">02</div>
+      <h3>Design Resilient Architectures</h3>
+      <div class="dcard-pct">26% of exam</div>
+      <p>S3 versioning, Cross-Region Replication (CRR), EBS snapshots for DR, EFS multi-AZ access, Storage Gateway for hybrid DR, S3 Same-Region Replication, DataSync, MFA Delete.</p>
+    </div>
+    <div class="dcard">
+      <div class="dcard-num">03</div>
+      <h3>Design High-Performing Architectures</h3>
+      <div class="dcard-pct">24% of exam</div>
+      <p>EBS volume types (io2, gp3), Instance Store for ephemeral IOPS, EFS throughput modes, FSx for Lustre (HPC/ML), FSx for Windows (SMB/AD), S3 Transfer Acceleration, Multipart Upload, S3 Byte-Range Fetches.</p>
+    </div>
+    <div class="dcard">
+      <div class="dcard-num">04</div>
+      <h3>Design Cost-Optimized Architectures</h3>
+      <div class="dcard-pct">20% of exam</div>
+      <p>S3 storage class tiers, S3 Intelligent-Tiering, S3 Lifecycle policies, Glacier Deep Archive, EBS gp3 vs gp2 savings, EFS Infrequent Access tier, Snow Family for offline migration cost, DataSync vs physical shipment.</p>
+    </div>
+  </div>
+</section>
+<hr class="section-divider"/>
+
+<!-- DOMAIN DETAILS -->
+<section id="details" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Domain Deep Dive</div>
+    <h2>Storage Topics by Domain</h2>
+    <p>Select a domain to explore the storage services, features, and exam traps it covers.</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="tab(event,'d1')">Domain 1 — Secure</button>
+    <button class="tab-btn" onclick="tab(event,'d2')">Domain 2 — Resilient</button>
+    <button class="tab-btn" onclick="tab(event,'d3')">Domain 3 — Performance</button>
+    <button class="tab-btn" onclick="tab(event,'d4')">Domain 4 — Cost</button>
+  </div>
+
+  <!-- D1 -->
+  <div class="tab-panel active" id="d1">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">S3 Encryption — SSE-S3</em></td><td>AWS manages both the key and the encryption. AES-256. Default encryption for all new S3 objects since January 2023. No additional cost. Header: <code>x-amz-server-side-encryption: AES256</code>.</td></tr>
+        <tr><td><em class="hl">S3 Encryption — SSE-KMS</em></td><td>AWS KMS manages the key. Customer controls key policies and rotation. Full CloudTrail audit trail of key usage. Adds KMS API call costs. Header: <code>x-amz-server-side-encryption: aws:kms</code>. Exam prefers this for audit/compliance.</td></tr>
+        <tr><td><em class="hl">S3 Encryption — SSE-C</em></td><td>Customer provides their own encryption key with each request. AWS performs the encryption but never stores the key. Must use HTTPS. If you lose the key, objects are permanently unrecoverable.</td></tr>
+        <tr><td><em class="hl">S3 Encryption — Client-Side (CSE)</em></td><td>Encryption happens before upload — AWS never sees the plaintext data or the key. Customer manages entire encryption lifecycle. Used for highest security requirements.</td></tr>
+        <tr><td><em class="hl">S3 Block Public Access</em></td><td>Four independent settings at account or bucket level. Overrides any bucket policy or ACL that would grant public access. Even if a bucket policy allows public, Block Public Access can prevent it. Enabled by default on new buckets.</td></tr>
+        <tr><td><em class="hl">S3 Bucket Policy vs IAM Policy</em></td><td>Bucket Policy = resource-based, attached to the bucket, can grant cross-account access without IAM roles. IAM Policy = identity-based, attached to users/roles. Use bucket policies for cross-account or public access scenarios.</td></tr>
+        <tr><td><em class="hl">S3 Pre-signed URLs</em></td><td>Time-limited, signed URL granting temporary access to a private object using the credentials of the signing IAM entity. Useful for short-lived secure download/upload links. Expiry configurable up to 7 days (for SDK/CLI).</td></tr>
+        <tr><td><em class="hl">S3 Object Lock</em></td><td>Implements WORM (Write Once Read Many). Two modes: <strong>Governance</strong> (users with special IAM permission can override/delete) and <strong>Compliance</strong> (no one, including root, can delete until retention expires). Legal hold available regardless of retention period.</td></tr>
+        <tr><td><em class="hl">S3 MFA Delete</em></td><td>Requires MFA to permanently delete a versioned object or suspend versioning. Only the bucket owner (root account) can enable MFA Delete. Versioning must be enabled first. Adds an extra layer to prevent accidental/malicious deletion.</td></tr>
+        <tr><td><em class="hl">VPC Endpoint for S3</em></td><td>Gateway VPC Endpoint keeps S3 traffic inside the AWS network from your VPC — no internet exposure, no NAT Gateway needed, completely free. Set endpoint policies to restrict access to specific S3 buckets.</td></tr>
+        <tr><td><em class="hl">EBS Encryption</em></td><td>Encrypts volume data, snapshots, and all data in flight between EC2 and EBS. Uses AWS KMS (aws/ebs key by default or customer-managed CMK). Encryption is transparent to OS. Snapshots of encrypted volumes are encrypted. Minimal performance impact.</td></tr>
+        <tr><td><em class="hl">EFS Encryption</em></td><td>At-rest encryption configured at creation time using KMS. In-transit encryption via TLS using the EFS mount helper (<code>tls</code> mount option). Cannot add at-rest encryption to an existing unencrypted EFS — must migrate.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- D2 -->
+  <div class="tab-panel" id="d2">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">S3 Versioning</em></td><td>Once enabled, cannot be fully disabled — only suspended. Suspended versioning still keeps existing versions. Each object version has a unique Version ID. Protects against accidental deletes (creates a delete marker instead of deleting). Required before enabling CRR or MFA Delete.</td></tr>
+        <tr><td><em class="hl">S3 Cross-Region Replication (CRR)</em></td><td>Replicates objects to a bucket in a different AWS region. Requires versioning on both source and destination buckets. Replication is asynchronous. Useful for compliance, lower-latency access in other regions, and DR. Existing objects are NOT replicated automatically (use S3 Batch Replication).</td></tr>
+        <tr><td><em class="hl">S3 Same-Region Replication (SRR)</em></td><td>Replicates objects within the same region to another bucket. Use cases: log aggregation, live data replication between prod and test, maintaining copies in the same region for compliance. Also requires versioning on both buckets.</td></tr>
+        <tr><td><em class="hl">S3 Replication Time Control (RTC)</em></td><td>Optional add-on for CRR/SRR that guarantees 99.99% of objects replicate within 15 minutes. Provides replication metrics and notifications. Used when you have strict RPO requirements on replication lag.</td></tr>
+        <tr><td><em class="hl">EBS Snapshots</em></td><td>Incremental backups stored in S3 (AWS-managed, not visible in your S3 buckets). First snapshot is a full copy; subsequent snapshots only capture changed blocks. Snapshots can be copied cross-region for DR. EBS volumes can be restored from any snapshot. Recommended to take snapshots while instance is stopped (or at least not under heavy I/O).</td></tr>
+        <tr><td><em class="hl">EFS — Multi-AZ Access</em></td><td>EFS is a regional service — multiple EC2 instances across multiple AZs can mount and access the same EFS simultaneously. Contrast with EBS, which is AZ-scoped and can only be attached to one EC2 at a time (except io1/io2 Multi-Attach in the same AZ).</td></tr>
+        <tr><td><em class="hl">Storage Gateway — File Gateway (S3)</em></td><td>On-premises NFS/SMB file access to S3. Files are stored as S3 objects. Recently used data cached locally on the gateway appliance. Enables hybrid workloads that need on-prem file access to cloud storage.</td></tr>
+        <tr><td><em class="hl">Storage Gateway — Volume Gateway (Cached)</em></td><td>Primary data stored in S3; frequently accessed data cached on-premises. Good for minimizing on-prem storage while maintaining low-latency access to hot data. iSCSI protocol.</td></tr>
+        <tr><td><em class="hl">Storage Gateway — Volume Gateway (Stored)</em></td><td>Primary data stored on-premises for low-latency access to all data. Asynchronously backed up to AWS as EBS snapshots. Good when you need full local data set access but also want cloud backups. iSCSI protocol.</td></tr>
+        <tr><td><em class="hl">Storage Gateway — Tape Gateway</em></td><td>Virtual Tape Library (VTL) interface. Replaces physical tape drives and libraries. Virtual tapes stored in S3 and archived to Glacier. Integrates with backup software like Veeam, Backup Exec, Commvault. Ideal for phasing out legacy tape infrastructure.</td></tr>
+        <tr><td><em class="hl">AWS DataSync</em></td><td>Automated, scheduled data transfer service for moving large amounts of data between on-premises and S3, EFS, or FSx. Handles data validation, bandwidth throttling, and incremental transfers. Best for one-time or recurring migrations. Faster than Storage Gateway for bulk data movement.</td></tr>
+        <tr><td><em class="hl">AWS Backup</em></td><td>Centralized, policy-driven backup across AWS services: EBS, EFS, RDS, DynamoDB, S3, FSx. Define backup plans with schedule, retention, and lifecycle rules. Supports cross-region and cross-account backup copies for DR.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- D3 -->
+  <div class="tab-panel" id="d3">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">EBS gp3 (General Purpose SSD)</em></td><td>Baseline 3,000 IOPS and 125 MB/s throughput included free. Can independently provision up to 16,000 IOPS and 1,000 MB/s throughput — at 20% lower cost than gp2. <strong>Preferred over gp2 for new workloads.</strong></td></tr>
+        <tr><td><em class="hl">EBS io2 / io1 (Provisioned IOPS SSD)</em></td><td>io2 Block Express: up to 256,000 IOPS, 4,000 MB/s, 99.999% durability. io1: up to 64,000 IOPS. Supports EBS Multi-Attach (same volume to multiple EC2 in same AZ). Use for mission-critical databases needing consistent I/O (Oracle, SQL Server, SAP HANA).</td></tr>
+        <tr><td><em class="hl">EBS st1 / sc1 (HDD types)</em></td><td>st1 (Throughput Optimized): max 500 IOPS, 500 MB/s. For big data, log processing, data warehouses. sc1 (Cold HDD): max 250 IOPS, 250 MB/s. Lowest cost EBS option. Neither can be used as a boot volume.</td></tr>
+        <tr><td><em class="hl">Instance Store</em></td><td>Physically attached NVMe storage on the host. Extremely high IOPS (millions for i3 instances). Data is ephemeral — lost on instance stop, termination, or hardware failure. Never survives a reboot to a different host. Ideal for temp buffers, caches, scratch data. Cannot be detached or resized.</td></tr>
+        <tr><td><em class="hl">EBS Multi-Attach</em></td><td>Attach a single io1 or io2 volume to up to 16 EC2 instances in the same AZ simultaneously. Application must manage concurrent writes (cluster-aware file systems like GFS2, or clustered databases). Cannot be used with gp2, gp3, st1, or sc1.</td></tr>
+        <tr><td><em class="hl">S3 Multipart Upload</em></td><td>Upload large objects in parts — recommended for objects &gt;100 MB, required for objects &gt;5 GB. Parts can be uploaded in parallel, improving throughput. Failed parts can be retried without restarting the whole upload. Use S3 Lifecycle policy to abort incomplete multipart uploads to avoid charges.</td></tr>
+        <tr><td><em class="hl">S3 Byte-Range Fetches</em></td><td>Request specific byte ranges of an S3 object in parallel. Improves download speed for large objects. Also used to retrieve only the first few bytes (e.g., file headers) without downloading the entire object. Combined with Multipart Upload for full bidirectional performance.</td></tr>
+        <tr><td><em class="hl">S3 Transfer Acceleration</em></td><td>Routes upload/download through the nearest CloudFront edge PoP, then over the AWS backbone to S3. Especially effective for users geographically distant from the S3 region. Uses a dedicated accelerated endpoint (<code>.s3-accelerate.amazonaws.com</code>). Per-GB additional charge applies.</td></tr>
+        <tr><td><em class="hl">EFS Performance Mode</em></td><td>General Purpose (default): lowest latency per operation, ideal for latency-sensitive workloads (web serving, CMS, home directories). Max I/O: higher aggregate throughput and IOPS but with higher per-operation latency — for big data, parallel workloads with many clients.</td></tr>
+        <tr><td><em class="hl">EFS Throughput Mode</em></td><td>Bursting: scales with storage size. Provisioned: specify throughput independently of storage. Elastic (recommended): automatically scales 1-3 GB/s read, 1 GB/s write based on workload. Elastic is the newest and removes the need to predict throughput.</td></tr>
+        <tr><td><em class="hl">FSx for Lustre</em></td><td>High-performance parallel file system. Sub-millisecond latency. Hundreds of GB/s throughput. Integrates natively with S3 (data lazy-loaded on access). Ideal for HPC, machine learning training, financial modeling, genomics. Supports POSIX. Two deployment options: Scratch (no replication, short-lived) and Persistent (replicated, long-running).</td></tr>
+        <tr><td><em class="hl">FSx for Windows File Server</em></td><td>Fully managed native Windows file system. Uses SMB protocol. Requires Active Directory (self-managed or AWS Managed AD). Supports DFS namespaces, DFS replication, shadow copies. Ideal for Windows workloads, home directories, SharePoint. Multi-AZ deployment available.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- D4 -->
+  <div class="tab-panel" id="d4">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topic</th><th>Key Exam Points</th></tr></thead>
+      <tbody>
+        <tr><td><em class="hl">S3 Standard-IA</em></td><td>For infrequently accessed data needing rapid retrieval (milliseconds). 30-day minimum storage duration, 128 KB minimum billable size, per-GB retrieval fee. Less expensive than Standard for storage but adds retrieval cost.</td></tr>
+        <tr><td><em class="hl">S3 Intelligent-Tiering</em></td><td>Automatically moves objects between Frequent Access (Standard pricing) and Infrequent Access (Standard-IA pricing) tiers based on access patterns. No retrieval fees for these two tiers. Small monthly monitoring and automation fee per object. Also has Archive and Deep Archive tiers. Ideal when access patterns are unknown or unpredictable.</td></tr>
+        <tr><td><em class="hl">S3 Glacier Instant Retrieval</em></td><td>Millisecond retrieval (same as Standard-IA). 90-day minimum storage duration. Lowest cost for millisecond-access archive. Choose over Standard-IA when data is accessed quarterly or less.</td></tr>
+        <tr><td><em class="hl">S3 Glacier Flexible Retrieval</em></td><td>Three retrieval options: Expedited (1-5 min), Standard (3-5 hrs), Bulk (5-12 hrs, free). 90-day minimum storage. For archives where access is rare and minutes-to-hours retrieval is acceptable.</td></tr>
+        <tr><td><em class="hl">S3 Glacier Deep Archive</em></td><td>Lowest cost S3 storage class (~$0.00099/GB/month). 180-day minimum storage. Standard retrieval: 12 hours. Bulk retrieval: up to 48 hours. For regulatory archive data retained 7-10+ years. Must use Standard or Bulk retrieval — no expedited option.</td></tr>
+        <tr><td><em class="hl">S3 Lifecycle Policies</em></td><td>Automate object transitions between storage classes and expiration. Key rule: objects must remain in Standard for at least 30 days before transitioning to Standard-IA or One Zone-IA. Objects must be at least 128 KB for IA classes to be cost-effective. Can expire (delete) objects or incomplete multipart uploads.</td></tr>
+        <tr><td><em class="hl">EBS gp3 vs gp2 cost</em></td><td>gp3 provides baseline 3,000 IOPS and 125 MB/s as standard at the same price as gp2 baseline. To get 3,000 IOPS on gp2 you need at least 1 TB of storage. gp3 lets you provision IOPS and throughput independently — up to 20% cheaper than gp2 for equivalent performance.</td></tr>
+        <tr><td><em class="hl">EFS Infrequent Access (IA) tier</em></td><td>EFS IA stores files that haven't been accessed in a configurable period (7, 14, 30, 60, or 90 days). Up to 92% lower storage cost. EFS Lifecycle Management automatically moves files between Standard and IA tiers. Retrieval fee applies for IA files. EFS Archive tier is even cheaper for rarely accessed data.</td></tr>
+        <tr><td><em class="hl">Snow Family — Migration cost</em></td><td>Snowcone: 8-14 TB. Snowball Edge: 80-210 TB per device, requestable in multiples. Snowmobile: up to 100 PB. Use Snow when transferring data over the internet would take weeks/months — the rule of thumb is: if transfer takes &gt;1 week over your internet connection, use Snow.</td></tr>
+        <tr><td><em class="hl">S3 One Zone-IA</em></td><td>Same as Standard-IA but stored in only ONE AZ. 20% cheaper than Standard-IA. Data is lost if the AZ is destroyed. Use only for data that can be recreated or is already replicated elsewhere (e.g., secondary copies of on-prem data, thumbnail images).</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+<hr class="section-divider"/>
+
+<!-- COMPARISONS -->
+<section id="comparisons" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Key Comparisons</div>
+    <h2>Side-by-Side: The Exam's Favourite Storage Traps</h2>
+    <p>Hover any row to highlight. These comparisons drive the majority of storage question distractors.</p>
+  </div>
+  <div class="cmp-grid">
+
+    <!-- 1 - S3 Storage Classes -->
+    <div class="cmp-block">
+      <h3>S3 Storage Classes — Full Comparison</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Class</th><th>Min Duration</th><th>Min Size</th><th>Retrieval Time</th><th>Retrieval Fee</th><th>AZs</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sc-pill sc-hot">Standard</span></td><td>None</td><td>None</td><td>Milliseconds</td><td><span class="yes">None</span></td><td>≥3</td><td>Frequently accessed data</td></tr>
+          <tr><td><span class="sc-pill sc-warm">Intelligent-Tiering</span></td><td>None</td><td>None</td><td>Milliseconds–hours</td><td><span class="yes">None (monitoring fee)</span></td><td>≥3</td><td>Unknown / changing access</td></tr>
+          <tr><td><span class="sc-pill sc-warm">Standard-IA</span></td><td>30 days</td><td>128 KB</td><td>Milliseconds</td><td><span class="no">Per-GB</span></td><td>≥3</td><td>Infrequent, rapid access</td></tr>
+          <tr><td><span class="sc-pill sc-warm">One Zone-IA</span></td><td>30 days</td><td>128 KB</td><td>Milliseconds</td><td><span class="no">Per-GB</span></td><td>1 only</td><td>Recreatable infrequent data</td></tr>
+          <tr><td><span class="sc-pill sc-cold">Glacier Instant</span></td><td>90 days</td><td>128 KB</td><td>Milliseconds</td><td><span class="no">Per-GB</span></td><td>≥3</td><td>Archive, rare ms-access</td></tr>
+          <tr><td><span class="sc-pill sc-cold">Glacier Flexible</span></td><td>90 days</td><td>40 KB</td><td>1-5 min / 3-5 hr / 5-12 hr</td><td><span class="no">Per-GB</span></td><td>≥3</td><td>Archive, minutes-hours OK</td></tr>
+          <tr><td><span class="sc-pill sc-freeze">Glacier Deep Archive</span></td><td>180 days</td><td>40 KB</td><td>12 hr / 48 hr (bulk)</td><td><span class="no">Per-GB</span></td><td>≥3</td><td>7-10yr compliance archive</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 2 - EBS Volume Types -->
+    <div class="cmp-block">
+      <h3>EBS Volume Types</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Type</th><th>Family</th><th>Max IOPS</th><th>Max Throughput</th><th>Multi-Attach</th><th>Bootable</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><em class="hl">gp3</em></td><td>SSD</td><td>16,000</td><td>1,000 MB/s</td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td><td>General purpose (preferred)</td></tr>
+          <tr><td><em class="hl">gp2</em></td><td>SSD</td><td>16,000</td><td>250 MB/s</td><td><span class="no">No</span></td><td><span class="yes">Yes</span></td><td>General purpose (legacy)</td></tr>
+          <tr><td><em class="hl">io2 Block Express</em></td><td>SSD</td><td>256,000</td><td>4,000 MB/s</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td>Mission-critical databases</td></tr>
+          <tr><td><em class="hl">io1</em></td><td>SSD</td><td>64,000</td><td>1,000 MB/s</td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td>High-perf databases</td></tr>
+          <tr><td><em class="hl">st1</em></td><td>HDD</td><td>500</td><td>500 MB/s</td><td><span class="no">No</span></td><td><span class="no">No</span></td><td>Big data, log processing</td></tr>
+          <tr><td><em class="hl">sc1</em></td><td>HDD</td><td>250</td><td>250 MB/s</td><td><span class="no">No</span></td><td><span class="no">No</span></td><td>Cold data, lowest cost</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 3 - EBS vs EFS vs Instance Store vs S3 -->
+    <div class="cmp-block">
+      <h3>EBS vs EFS vs Instance Store vs S3</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>EBS</th><th>EFS</th><th>Instance Store</th><th>S3</th></tr></thead>
+        <tbody>
+          <tr><td>Type</td><td>Block</td><td>File (NFS)</td><td>Block (local)</td><td>Object</td></tr>
+          <tr><td>Scope</td><td>Single AZ</td><td>Multi-AZ (regional)</td><td>Single host</td><td>Regional (global access)</td></tr>
+          <tr><td>Concurrent access</td><td>1 EC2 (except Multi-Attach io1/io2)</td><td>Thousands of EC2s simultaneously</td><td>1 EC2</td><td>Unlimited clients</td></tr>
+          <tr><td>Persistence</td><td>Persists independently of EC2</td><td>Persists independently of EC2</td><td><span class="no">Ephemeral — lost on stop/terminate</span></td><td>Persists indefinitely</td></tr>
+          <tr><td>Latency</td><td>Low (sub-ms)</td><td>Low (ms)</td><td>Lowest (NVMe local)</td><td>Higher (object store)</td></tr>
+          <tr><td>Max size</td><td>64 TiB per volume</td><td>Petabytes (auto-scales)</td><td>Instance-type dependent</td><td>5 TB per object, unlimited total</td></tr>
+          <tr><td>Pricing model</td><td>Per GB provisioned</td><td>Per GB used</td><td>Included in instance price</td><td>Per GB stored + requests</td></tr>
+          <tr><td>Best for</td><td>OS volumes, databases</td><td>Shared file system (Linux)</td><td>Temp scratch, caches</td><td>Backup, static assets, data lake</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 4 - FSx Variants -->
+    <div class="cmp-block">
+      <h3>FSx Variants — Which to Choose?</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Service</th><th>Protocol</th><th>OS</th><th>Key Requirement</th><th>Top Use Cases</th></tr></thead>
+        <tbody>
+          <tr><td><em class="hl">FSx for Windows File Server</em></td><td>SMB</td><td>Windows (and Linux)</td><td>Microsoft Active Directory</td><td>Windows home dirs, SharePoint, .NET apps, DFS namespaces</td></tr>
+          <tr><td><em class="hl">FSx for Lustre</em></td><td>Lustre / POSIX</td><td>Linux</td><td>S3 integration for data input</td><td>HPC, ML training, financial simulations, genomics</td></tr>
+          <tr><td><em class="hl">FSx for NetApp ONTAP</em></td><td>NFS, SMB, iSCSI</td><td>Linux, Windows, macOS</td><td>Multi-protocol + SnapMirror</td><td>Lift-and-shift enterprise storage, cross-cloud replication</td></tr>
+          <tr><td><em class="hl">FSx for OpenZFS</em></td><td>NFS</td><td>Linux, macOS</td><td>ZFS snapshots / clones</td><td>Migrating ZFS workloads, dev/test cloning, media workflows</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 5 - S3 Encryption Comparison -->
+    <div class="cmp-block">
+      <h3>S3 Encryption Types</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Type</th><th>Who Manages Key</th><th>Encryption Where</th><th>Audit Trail</th><th>HTTPS Required</th><th>Exam Signal</th></tr></thead>
+        <tbody>
+          <tr><td><em class="hl">SSE-S3</em></td><td>AWS (fully)</td><td>Server-side (S3)</td><td><span class="no">No (default)</span></td><td>Recommended</td><td>Default / simplest</td></tr>
+          <tr><td><em class="hl">SSE-KMS</em></td><td>AWS KMS (customer-controlled key policy)</td><td>Server-side (S3)</td><td><span class="yes">Yes (CloudTrail)</span></td><td>Recommended</td><td>Compliance / audit / key rotation</td></tr>
+          <tr><td><em class="hl">SSE-C</em></td><td>Customer (provided per-request)</td><td>Server-side (S3)</td><td><span class="no">No</span></td><td><span class="no">Required</span></td><td>Bring-your-own-key, no KMS</td></tr>
+          <tr><td><em class="hl">CSE (Client-Side)</em></td><td>Customer (fully)</td><td>Client-side (before upload)</td><td><span class="no">Customer managed</span></td><td><span class="no">Required</span></td><td>AWS never sees plaintext</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 6 - S3 Object Lock Modes -->
+    <div class="cmp-block">
+      <h3>S3 Object Lock — Governance vs Compliance Mode</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>Governance Mode</th><th>Compliance Mode</th></tr></thead>
+        <tbody>
+          <tr><td>Who can delete / shorten retention</td><td>Users with <code>s3:BypassGovernanceRetention</code> IAM permission</td><td><strong>No one</strong> — not even root or AWS Support</td></tr>
+          <tr><td>Root account override</td><td><span class="yes">Yes (with IAM permission)</span></td><td><span class="no">No — period is absolute</span></td></tr>
+          <tr><td>Typical use case</td><td>Internal compliance testing, accidental delete protection</td><td>Regulatory compliance (SEC 17a-4, FINRA, HIPAA)</td></tr>
+          <tr><td>Retention period changeable</td><td>Yes (by authorized users)</td><td><span class="no">Cannot be shortened — only extended</span></td></tr>
+          <tr><td>Legal Hold</td><td><span class="yes">Supported (independent of mode)</span></td><td><span class="yes">Supported (independent of mode)</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 7 - CRR vs SRR -->
+    <div class="cmp-block">
+      <h3>S3 Cross-Region Replication (CRR) vs Same-Region Replication (SRR)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Feature</th><th>CRR</th><th>SRR</th></tr></thead>
+        <tbody>
+          <tr><td>Replication destination</td><td>Different AWS region</td><td>Same AWS region, different bucket</td></tr>
+          <tr><td>Versioning required</td><td><span class="no">Both buckets — source &amp; dest</span></td><td><span class="no">Both buckets — source &amp; dest</span></td></tr>
+          <tr><td>Data transfer cost</td><td>Cross-region data transfer charges</td><td>No cross-region charge (same region)</td></tr>
+          <tr><td>Latency</td><td>Asynchronous (seconds to minutes)</td><td>Asynchronous (seconds)</td></tr>
+          <tr><td>Primary use cases</td><td>DR, compliance, low-latency global access</td><td>Log aggregation, prod-to-test copy, same-region compliance copy</td></tr>
+          <tr><td>Existing objects replicated?</td><td><span class="no">No — use S3 Batch Replication</span></td><td><span class="no">No — use S3 Batch Replication</span></td></tr>
+          <tr><td>Delete markers replicated?</td><td>Optional (can enable)</td><td>Optional (can enable)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 8 - Storage Gateway Types -->
+    <div class="cmp-block">
+      <h3>AWS Storage Gateway — Type Comparison</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Gateway Type</th><th>Protocol</th><th>Data Stored In</th><th>Local Cache</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><em class="hl">S3 File Gateway</em></td><td>NFS / SMB</td><td>Amazon S3</td><td>Recently accessed files</td><td>On-prem file access to S3, cloud-backed file shares</td></tr>
+          <tr><td><em class="hl">FSx File Gateway</em></td><td>SMB</td><td>FSx for Windows</td><td>Frequently accessed files</td><td>On-prem Windows apps needing low-latency cloud file access</td></tr>
+          <tr><td><em class="hl">Volume Gateway (Cached)</em></td><td>iSCSI</td><td>Amazon S3 (primary)</td><td>Hot data on-prem</td><td>Minimise on-prem storage, low-latency for hot data</td></tr>
+          <tr><td><em class="hl">Volume Gateway (Stored)</em></td><td>iSCSI</td><td>On-prem (primary) + S3 snapshots</td><td>All data local</td><td>Low-latency access to full dataset + cloud backup</td></tr>
+          <tr><td><em class="hl">Tape Gateway</em></td><td>VTL (iSCSI)</td><td>S3 (active tapes) + Glacier (archived)</td><td>Recently accessed tapes</td><td>Replace physical tape library, keep existing backup software</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <!-- 9 - Snow Family -->
+    <div class="cmp-block">
+      <h3>AWS Snow Family — Offline Data Transfer</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Device</th><th>Usable Storage</th><th>Compute</th><th>Migration Scale</th><th>Key Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><em class="hl">Snowcone</em></td><td>8 TB HDD / 14 TB SSD</td><td>2 vCPUs, 4 GB RAM</td><td>Terabytes</td><td>Edge computing, IoT, small migrations, disconnected/rugged environments</td></tr>
+          <tr><td><em class="hl">Snowball Edge Storage Optimized</em></td><td>80 TB usable</td><td>40 vCPUs, 80 GB RAM</td><td>Tens of TBs to PBs (multiple devices)</td><td>Large-scale data migration, local storage</td></tr>
+          <tr><td><em class="hl">Snowball Edge Compute Optimized</em></td><td>28 TB usable</td><td>104 vCPUs, 416 GB RAM, optional GPU</td><td>Edge processing</td><td>Machine learning at the edge, video transcoding, disconnected analytics</td></tr>
+          <tr><td><em class="hl">Snowmobile</em></td><td>Up to 100 PB per truck</td><td>N/A</td><td>Exabyte scale</td><td>Massive data center migration (&gt;10 PB); physically secure shipping truck</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+  </div>
+</section>
+<hr class="section-divider"/>
+
+<!-- QUIZ -->
+<section id="quiz" class="sec">
+  <div class="sec-hdr">
+    <div class="sec-label">Practice Exam</div>
+    <h2>30 Storage Exam-Style Questions</h2>
+    <p>Select the best answer. Instant feedback and a full explanation appear for every question.</p>
+  </div>
+  <div id="quiz-wrap">
+    <div class="qhdr">
+      <div class="q-prog-txt" id="qprog">Question 1 of 30</div>
+      <div class="q-score-pill" id="qscore">Score: 0 / 0</div>
+    </div>
+    <div class="pbar-bg"><div class="pbar-fg" id="qbar" style="width:0%"></div></div>
+    <div class="q-card" id="qcard">
+      <div class="q-domain-tag" id="qdomain"></div>
+      <div class="q-text" id="qtext"></div>
+      <div class="q-opts" id="qopts"></div>
+      <div class="q-expl" id="qexpl"></div>
+      <button class="q-next" id="qnext" onclick="nextQ()">Next Question →</button>
+    </div>
+    <div class="q-results" id="qresults">
+      <div class="r-big" id="rscore"></div>
+      <div class="r-of">out of 30</div>
+      <div class="r-pct" id="rpct"></div>
+      <div class="r-msg" id="rmsg"></div>
+      <div class="r-sub" id="rsub"></div>
+      <button class="r-restart" onclick="restartQuiz()">🔄 Retake Quiz</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  AWS SAA-C03 Storage Master Guide &nbsp;·&nbsp; S3 · EBS · EFS · FSx · Storage Gateway · Snow Family &nbsp;·&nbsp; <span>Good Luck! 🚀</span>
+</footer>
+
+<script>
+function tab(e,id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+const QS=[
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"A company stores images that are accessed frequently for the first 30 days, then rarely accessed thereafter but must be retrievable within milliseconds when needed. Which S3 storage class transition provides the LOWEST cost?",
+    opts:["Keep all objects in S3 Standard indefinitely","Transition to S3 Standard-IA after 30 days","Transition to S3 Glacier Flexible Retrieval after 30 days","Transition to S3 Glacier Deep Archive after 30 days"],
+    ans:1,
+    expl:"<strong>S3 Standard-IA</strong> is designed exactly for this pattern — infrequently accessed data that still requires millisecond retrieval when needed. Glacier Flexible and Deep Archive offer cheaper storage but retrieval times of minutes to hours, which violates the millisecond requirement."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A security team requires a complete CloudTrail audit trail showing every time an S3 object's encryption key is used to decrypt data. Which S3 encryption type meets this requirement?",
+    opts:["SSE-S3 (AES-256 managed by S3)","SSE-KMS (AWS Key Management Service)","SSE-C (Customer-provided key)","Client-Side Encryption (CSE)"],
+    ans:1,
+    expl:"<strong>SSE-KMS</strong> integrates with AWS KMS and every use of the encryption key (encrypt/decrypt) is logged in AWS CloudTrail. This provides the full audit trail of who accessed what data and when. SSE-S3 uses AWS-managed keys with no individual API-call audit trail. SSE-C and CSE don't involve KMS."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A company wants to replicate S3 objects from a bucket in us-east-1 to a bucket in eu-west-1 for disaster recovery. What is a prerequisite for this configuration?",
+    opts:["Both buckets must use the same encryption type","Versioning must be enabled on both the source and destination buckets","The buckets must be owned by the same AWS account","Objects must first be archived to Glacier before replication"],
+    ans:1,
+    expl:"<strong>S3 Versioning must be enabled on both the source and destination buckets</strong> before Cross-Region Replication (CRR) can be configured. Without versioning, S3 cannot track object versions to replicate. Replication only applies to new objects after CRR is enabled — existing objects require S3 Batch Replication."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A financial services company runs an Oracle RAC database that requires more than 64,000 IOPS per volume, consistent sub-millisecond latency, and the ability to attach the same EBS volume to multiple EC2 instances simultaneously. Which EBS volume type meets ALL requirements?",
+    opts:["EBS gp3 (General Purpose SSD)","EBS io2 Block Express","EBS st1 (Throughput Optimized HDD)","EBS gp2 (General Purpose SSD)"],
+    ans:1,
+    expl:"<strong>EBS io2 Block Express</strong> supports up to 256,000 IOPS (far beyond gp3/gp2's 16,000 max), delivers consistent sub-millisecond latency with 99.999% durability, and supports EBS Multi-Attach — allowing the same volume to be attached to up to 16 EC2 instances in the same AZ. io1 caps at 64,000 IOPS, not exceeding it."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"A company stores data in S3 but does not know in advance which objects will be accessed and how frequently access patterns will change over time. Which storage class automatically optimizes cost without retrieval fees?",
+    opts:["S3 Standard-IA with a manual review policy","S3 Intelligent-Tiering","S3 Glacier Instant Retrieval","S3 One Zone-IA"],
+    ans:1,
+    expl:"<strong>S3 Intelligent-Tiering</strong> automatically moves objects between Frequent Access and Infrequent Access tiers based on actual access patterns, with no retrieval fees for those two tiers. A small per-object monitoring fee applies. It is the ideal choice when access patterns are unpredictable or changing."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"An organization must store financial records with a strict requirement that NO user — including the AWS root account — can delete or modify the records for 7 years. Which S3 Object Lock configuration achieves this?",
+    opts:["S3 Object Lock in Governance mode with a 7-year retention period","S3 Object Lock in Compliance mode with a 7-year retention period","S3 MFA Delete enabled on the bucket","S3 Versioning with a bucket policy denying delete actions"],
+    ans:1,
+    expl:"<strong>S3 Object Lock in Compliance mode</strong> enforces a retention period that cannot be overridden or shortened by ANY user, including the root account. In Governance mode, users with the <code>s3:BypassGovernanceRetention</code> permission can still override. Compliance mode is the correct choice for regulatory requirements like SEC 17a-4."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"Which statement about Amazon EBS Snapshots is CORRECT?",
+    opts:["EBS snapshots are full copies of the volume every time, stored in the same AZ as the volume","EBS snapshots are incremental, stored in Amazon S3 (AWS-managed), and can be copied cross-region","EBS snapshots replace the need for EBS volume backups and are replicated to all AZs automatically","EBS snapshots can only be created while the EC2 instance is running"],
+    ans:1,
+    expl:"<strong>EBS snapshots are incremental</strong> — the first snapshot captures the full volume, but subsequent snapshots only store the blocks that changed. They are stored in Amazon S3 managed by AWS (not visible in your S3 console). Snapshots can be copied across regions for DR. While snapshots can be taken while running, it is best practice to stop the instance or pause I/O for consistency."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A genomics company needs a shared, high-performance file system for a compute cluster running ML training jobs on Linux. The file system must deliver hundreds of GB/s of throughput with sub-millisecond latency and integrate natively with S3 as a data source. What should they use?",
+    opts:["Amazon EFS with Max I/O performance mode","Amazon FSx for Lustre","Amazon FSx for Windows File Server","Amazon EBS io2 Multi-Attach across the cluster"],
+    ans:1,
+    expl:"<strong>FSx for Lustre</strong> is a high-performance parallel file system purpose-built for HPC, ML, and analytics workloads. It delivers sub-millisecond latency, hundreds of GB/s of throughput, and natively integrates with S3 — automatically importing data from S3 on first access. EFS is suitable for general-purpose shared file access but not HPC-scale throughput."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"What is the retrieval time for S3 Glacier Deep Archive using the Standard retrieval option?",
+    opts:["1-5 minutes","3-5 hours","Up to 12 hours","Up to 48 hours"],
+    ans:2,
+    expl:"<strong>S3 Glacier Deep Archive Standard retrieval takes up to 12 hours</strong>. Bulk retrieval can take up to 48 hours. Unlike Glacier Flexible Retrieval which has an Expedited (1-5 min) option, Deep Archive has no expedited tier — only Standard (12 hrs) and Bulk (48 hrs). Choose Deep Archive when retrieval time of up to 12 hours is acceptable."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A company wants to provide a third-party vendor temporary, time-limited access to download a specific private object from an S3 bucket without creating IAM credentials for them. What is the correct solution?",
+    opts:["Make the S3 bucket temporarily public and re-secure it after download","Generate an S3 Pre-signed URL with a defined expiration time","Enable S3 Transfer Acceleration for the vendor","Create an S3 Access Point with a resource policy allowing the vendor's IP"],
+    ans:1,
+    expl:"An <strong>S3 Pre-signed URL</strong> is a URL that grants time-limited access to a specific private S3 object using the permissions of the IAM entity that generated it. It expires after a defined period (seconds to 7 days). No IAM credentials are shared. The vendor simply accesses the URL — no AWS account or permissions needed on their end."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A company has a Linux-based application running on 20 EC2 instances across 3 Availability Zones that all need read/write access to the same shared file system simultaneously. Which storage service should they use?",
+    opts:["Amazon EBS gp3 with EBS Multi-Attach","Amazon EFS (Elastic File System)","Amazon S3 with a file system compatibility layer","An EC2 instance acting as an NFS server"],
+    ans:1,
+    expl:"<strong>Amazon EFS</strong> is a fully managed NFS file system that can be simultaneously mounted by thousands of EC2 instances across multiple AZs in the same region. EBS Multi-Attach only works with io1/io2 volumes, is limited to 16 instances in the SAME AZ, and requires cluster-aware applications. EFS is the exam answer for 'shared file system across multiple EC2 instances in multiple AZs.'"
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"An EC2 instance needs the highest possible IOPS for a temporary data processing job. The data does not need to persist after the job completes. What storage type should be used?",
+    opts:["EBS io2 volume with maximum provisioned IOPS","EC2 Instance Store (NVMe SSD)","EFS with Provisioned Throughput mode","EBS gp3 with 16,000 IOPS provisioned"],
+    ans:1,
+    expl:"<strong>EC2 Instance Store</strong> provides the highest IOPS possible (millions for i3/i3en instances) because it is NVMe storage physically attached to the host. It is free (included in instance cost). Since the data is temporary and the question states it does not need to persist, the ephemeral nature of Instance Store is acceptable and even preferred here."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A company has an S3 bucket policy that allows public read access. However, the security team wants to ensure no objects in the account are ever publicly accessible, overriding any bucket policies or ACLs. What is the SIMPLEST solution?",
+    opts:["Delete all bucket policies in the account","Enable S3 Block Public Access at the account level","Add a deny policy to every IAM user in the account","Set all objects to 'private' using the S3 console"],
+    ans:1,
+    expl:"<strong>S3 Block Public Access at the account level</strong> overrides bucket policies and ACLs that would grant public access across the entire account — even if a bucket policy explicitly allows public access. It is a single setting that acts as a safety net. This is the simplest, most comprehensive solution to prevent public exposure."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"An engineering team currently uses EBS gp2 volumes for their EC2 instances. They want to achieve the same IOPS performance with independent throughput tuning at a lower cost. What should they migrate to?",
+    opts:["EBS io1 volumes for more control","EBS gp3 volumes — independent IOPS/throughput provisioning at lower baseline cost","EBS sc1 volumes for cost savings","EBS st1 volumes for higher throughput"],
+    ans:1,
+    expl:"<strong>EBS gp3</strong> includes 3,000 IOPS and 125 MB/s baseline at no extra charge and allows you to independently provision up to 16,000 IOPS and 1,000 MB/s throughput — without needing to scale storage size. gp2 ties IOPS to storage size (3 IOPS/GB). gp3 is up to 20% cheaper for equivalent performance. AWS recommends migrating from gp2 to gp3."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A company wants to protect critical S3 objects from accidental deletion by requiring a second factor of authentication to permanently delete versioned objects. What feature enables this?",
+    opts:["S3 Object Lock in Governance mode","S3 MFA Delete","S3 Cross-Region Replication with delete marker replication","S3 Bucket Policy with a condition requiring MFA"],
+    ans:1,
+    expl:"<strong>S3 MFA Delete</strong> requires a valid MFA token to permanently delete a versioned object or to suspend versioning on a bucket. Only the bucket owner (root account credentials) can enable MFA Delete. Versioning must be enabled on the bucket. It prevents both accidental and malicious permanent deletions."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A company uploads 10 GB video files to S3 from application servers and experiences slow upload times and failures on poor network connections. What S3 feature should they implement?",
+    opts:["S3 Byte-Range Fetches for faster retrieval","S3 Multipart Upload to upload the file in parallel parts","S3 Transfer Acceleration using CloudFront edge locations","S3 Intelligent-Tiering to reduce storage cost"],
+    ans:1,
+    expl:"<strong>S3 Multipart Upload</strong> splits a large object into parts that are uploaded independently and in parallel. Failed parts can be retried without restarting the entire upload. It is recommended for objects larger than 100 MB and required for objects larger than 5 GB. This directly addresses both slow upload speeds and failure resilience on poor connections."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A company needs to give its EC2 instances access to specific S3 buckets without routing traffic through the internet or using NAT Gateway. What should they configure?",
+    opts:["An Interface VPC Endpoint for S3 (PrivateLink)","A Gateway VPC Endpoint for S3","An Internet Gateway with a strict bucket policy","AWS Direct Connect to the S3 service"],
+    ans:1,
+    expl:"A <strong>Gateway VPC Endpoint for S3</strong> routes S3 traffic through the AWS network backbone directly from the VPC, without requiring internet access, NAT Gateway, or a VPN. It is free, configured via route table entries, and supports endpoint policies to restrict which S3 buckets can be accessed. This is the preferred, cost-free approach."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A company's on-premises file server stores 50 TB of data accessed by legacy applications via NFS. They want to keep on-premises NFS access while backing primary data to Amazon S3 for durability, with frequently accessed files cached locally. What AWS service fits?",
+    opts:["AWS DataSync to migrate all data to EFS","AWS Storage Gateway S3 File Gateway","AWS Storage Gateway Volume Gateway in Stored mode","Amazon FSx File Gateway"],
+    ans:1,
+    expl:"<strong>S3 File Gateway</strong> presents on-premises applications with an NFS/SMB interface while storing all files as S3 objects in the cloud. Frequently accessed files are cached locally on the gateway appliance for low-latency access. This is the classic exam pattern for 'on-prem NFS + S3 cloud storage + local caching.'"
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"What is the MINIMUM storage duration charged for objects stored in S3 Standard-IA?",
+    opts:["No minimum — billed for exactly how long stored","30 days — objects deleted before 30 days are still charged for 30 days","90 days","180 days"],
+    ans:1,
+    expl:"<strong>S3 Standard-IA has a 30-day minimum storage duration</strong>. If you store an object for only 5 days and delete it, you are still charged for 30 days. This makes Standard-IA unsuitable for frequently changing or short-lived data. Similarly, S3 Glacier Instant/Flexible Retrieval charges 90 days minimum, and Glacier Deep Archive charges 180 days minimum."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A clustered database application needs to attach a single EBS volume to multiple EC2 instances in the same Availability Zone simultaneously for high availability. Which EBS volume type supports this with up to 16 simultaneous attachments?",
+    opts:["EBS gp3 with cross-AZ mount enabled","EBS io1 or io2 with EBS Multi-Attach","EBS st1 with shared access enabled","EBS gp2 in a placement group"],
+    ans:1,
+    expl:"<strong>EBS Multi-Attach</strong> is only supported on <strong>io1 and io2</strong> volumes. It allows a single EBS volume to be attached to up to 16 EC2 instances in the same AZ simultaneously. The application must handle concurrent writes (cluster-aware file system required, e.g., GFS2). gp2, gp3, st1, sc1 do not support Multi-Attach."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"True or False: S3 Intelligent-Tiering charges a retrieval fee when objects are accessed from the Infrequent Access tier.",
+    opts:["True — retrievals from IA tier cost the same as Standard-IA per-GB fees","False — there are no retrieval fees for the Frequent Access or Infrequent Access tiers in Intelligent-Tiering","True — all S3 storage classes except Standard charge retrieval fees","False — Intelligent-Tiering has no charges at all, making it always the cheapest option"],
+    ans:1,
+    expl:"<strong>False.</strong> S3 Intelligent-Tiering charges NO retrieval fees for the Frequent Access and Infrequent Access tiers. There is a small per-object monitoring and automation fee, but no per-GB retrieval charge. This differentiates it from Standard-IA, which charges retrieval fees. Note: the Archive and Deep Archive tiers within Intelligent-Tiering DO have retrieval fees."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A company wants to replace its physical tape backup library with an AWS service that integrates with their existing Veeam backup software and archives data to Glacier. What should they use?",
+    opts:["AWS DataSync to send backups directly to S3","AWS Storage Gateway Tape Gateway (Virtual Tape Library)","AWS Backup with a Glacier vault","Amazon S3 Glacier with direct Veeam integration"],
+    ans:1,
+    expl:"<strong>Storage Gateway Tape Gateway</strong> presents a Virtual Tape Library (VTL) interface that is compatible with backup software like Veeam, Backup Exec, and Commvault — no software changes needed. Virtual tapes are stored in S3 and can be archived to Glacier. It is the exam answer for 'replace physical tape library using existing backup software.'"
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"A company needs to migrate 8 petabytes of on-premises data to Amazon S3. Their internet connection is 1 Gbps and they cannot afford weeks of data transfer. What is the MOST cost-effective and fastest solution?",
+    opts:["Use Direct Connect to transfer all 8 PB over a dedicated line","Order AWS Snowmobile — a physical data transfer truck with up to 100 PB capacity","Order multiple AWS Snowball Edge devices and ship them to AWS","Use S3 Transfer Acceleration over the existing internet connection"],
+    ans:1,
+    expl:"For 8 petabytes, <strong>AWS Snowmobile</strong> is the right choice. A Snowmobile is a physical shipping container (truck) that holds up to 100 PB. Transferring 8 PB over a 1 Gbps connection would take approximately 71+ days at full utilization — impractical. Snowmobile physically transports the data to AWS. Multiple Snowball Edges (max ~80 TB each) would require 100+ devices — Snowmobile is the cleaner single-truck solution at this scale."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"An EFS file system is used for a latency-sensitive web application with many small file operations. Which EFS performance mode should be selected?",
+    opts:["Max I/O performance mode — for highest aggregate IOPS","General Purpose performance mode — for lowest per-operation latency","Provisioned Throughput mode — for guaranteed bandwidth","Bursting Throughput mode — for cost-optimized performance"],
+    ans:1,
+    expl:"<strong>EFS General Purpose performance mode</strong> provides the lowest per-operation latency and is the correct choice for latency-sensitive applications like web servers, CMS platforms, and home directories. Max I/O offers higher aggregate throughput and IOPS but trades this for higher per-operation latency — suitable for big data workloads with hundreds of parallel clients."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"Which of the following is TRUE about S3 Versioning once it has been enabled on a bucket?",
+    opts:["It can be permanently disabled, reverting the bucket to a non-versioned state","It can only be suspended, not fully disabled — existing versions are retained","It is automatically replicated to all AWS regions","It can only be enabled by the AWS root account"],
+    ans:1,
+    expl:"Once S3 Versioning is enabled, <strong>it cannot be fully disabled — only suspended</strong>. When suspended, new objects will have a null version ID, but existing versions are retained. This is important for the exam: any answer suggesting you can 'disable' or 'turn off' versioning after enabling it is wrong. You can only suspend it."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"A company's on-premises Windows application accesses a file share using the SMB protocol and Active Directory authentication. They want to migrate this file share to AWS with minimal changes to the application. What is the correct solution?",
+    opts:["Amazon EFS with Windows compatibility mode","Amazon FSx for Windows File Server integrated with Active Directory","Amazon S3 with an SMB client adapter","Amazon FSx for Lustre with SMB support enabled"],
+    ans:1,
+    expl:"<strong>Amazon FSx for Windows File Server</strong> is the only AWS managed file system that natively supports SMB protocol and Microsoft Active Directory authentication. It is purpose-built for Windows workloads, supports DFS namespaces, Windows ACLs, and shadow copies. EFS is NFS-only (Linux). FSx for Lustre is for HPC Linux workloads."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"An EFS file system contains 10 TB of data but only 1 TB is actively accessed. The remaining 9 TB is rarely accessed. How can the company reduce EFS storage costs for the rarely accessed data?",
+    opts:["Move the 9 TB to a separate EBS volume which is cheaper","Enable EFS Lifecycle Management to automatically move infrequently accessed files to the EFS IA storage class","Compress the data using EC2 before storing in EFS","Enable EFS Provisioned Throughput to reduce per-GB costs"],
+    ans:1,
+    expl:"<strong>EFS Lifecycle Management</strong> automatically moves files that haven't been accessed in a configurable period (7, 14, 30, 60, or 90 days) to the EFS Infrequent Access (IA) storage class, which costs up to 92% less than EFS Standard. Files are transparently moved back to Standard when accessed. No application changes are required."
+  },
+  {
+    domain:"Domain 1 — Secure Architectures",
+    q:"Which S3 encryption type allows a company to use their own encryption keys while AWS performs the actual encryption — but the company MUST include the key with every request and HTTPS is required?",
+    opts:["SSE-S3 — AWS manages the key on your behalf","SSE-KMS — keys stored in AWS Key Management Service","SSE-C — customer-provided key per request, AWS performs encryption","CSE — client-side encryption before upload"],
+    ans:2,
+    expl:"<strong>SSE-C (Server-Side Encryption with Customer-Provided Keys)</strong> requires the customer to supply the encryption key with every PUT/GET request. AWS uses the key to encrypt/decrypt the object and then discards it — AWS never stores the key. HTTPS is mandatory. If the key is lost, the data is unrecoverable. SSE-KMS stores the key in KMS; SSE-C is truly bring-your-own-key without KMS."
+  },
+  {
+    domain:"Domain 2 — Resilient Architectures",
+    q:"A company uses AWS Storage Gateway and wants primary data stored on-premises for low-latency access to the ENTIRE dataset, while asynchronously backing up data to AWS as EBS snapshots for disaster recovery. Which Volume Gateway mode should they use?",
+    opts:["Cached Volume Gateway — stores primary data in S3 with hot data cached on-premises","Stored Volume Gateway — stores all primary data on-premises and backs up to S3 as EBS snapshots","S3 File Gateway — presents on-premises NFS with S3 backend","Tape Gateway — archives backup data to Glacier"],
+    ans:1,
+    expl:"<strong>Volume Gateway in Stored mode</strong> keeps the entire primary dataset on-premises for consistently low-latency access to all data, while asynchronously uploading snapshots to Amazon S3 as EBS snapshots for DR. In Cached mode, only hot data is local and the primary copy is in S3. The question says 'access to entire dataset' — that is the Stored mode signal."
+  },
+  {
+    domain:"Domain 3 — High-Performing Architectures",
+    q:"A company has users in Asia and Europe uploading large 4K video files to an S3 bucket located in us-east-1. Upload speeds are slow. Which feature improves upload speed without changing the destination bucket?",
+    opts:["Enable S3 Cross-Region Replication to regional buckets","Enable S3 Transfer Acceleration on the bucket and use the accelerated endpoint","Create S3 Access Points in each region","Use S3 Multipart Upload only — no additional configuration needed"],
+    ans:1,
+    expl:"<strong>S3 Transfer Acceleration</strong> routes upload traffic from distant users through the nearest AWS CloudFront edge location, then over the optimized AWS backbone to the S3 bucket. The bucket stays in us-east-1, but uploads from Asia and Europe are significantly faster. Uses the <code>.s3-accelerate.amazonaws.com</code> endpoint. A per-GB charge applies when it actually improves the transfer speed."
+  },
+  {
+    domain:"Domain 4 — Cost-Optimized Architectures",
+    q:"Which S3 Glacier storage class provides archive-level storage pricing with MILLISECOND retrieval speed, making it suitable for medical imaging archives that are rarely accessed but must be immediately available when needed?",
+    opts:["S3 Glacier Flexible Retrieval with Expedited retrieval option","S3 Glacier Instant Retrieval","S3 Glacier Deep Archive","S3 Standard-IA"],
+    ans:1,
+    expl:"<strong>S3 Glacier Instant Retrieval</strong> provides archive-level storage pricing (significantly cheaper than Standard-IA) with millisecond retrieval — the same speed as Standard-IA. It has a 90-day minimum storage duration. It is the correct choice when data is truly rarely accessed (quarterly or less) but must be available instantly when retrieved. Glacier Flexible's expedited retrieval is 1-5 minutes — not milliseconds."
+  }
+];
+
+let curQ=0,score=0,answered=0;
+function renderQ(){
+  const q=QS[curQ];
+  const L=['A','B','C','D'];
+  document.getElementById('qprog').textContent=`Question ${curQ+1} of 30`;
+  document.getElementById('qscore').textContent=`Score: ${score} / ${answered}`;
+  document.getElementById('qbar').style.width=`${(curQ/30)*100}%`;
+  document.getElementById('qdomain').textContent=q.domain;
+  document.getElementById('qtext').textContent=q.q;
+  const opts=document.getElementById('qopts');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='q-opt';
+    btn.innerHTML=`<span class="opt-ltr">${L[i]}</span><span>${o}</span>`;
+    btn.addEventListener('click',()=>pick(i,q.ans,q.expl));
+    opts.appendChild(btn);
+  });
+  document.getElementById('qexpl').className='q-expl';
+  document.getElementById('qexpl').innerHTML='';
+  document.getElementById('qnext').className='q-next';
+}
+function pick(chosen,correct,expl){
+  const btns=document.querySelectorAll('.q-opt');
+  btns.forEach(b=>b.disabled=true);
+  btns[chosen].classList.add(chosen===correct?'correct':'wrong');
+  btns[correct].classList.add('correct');
+  if(chosen===correct)score++;
+  answered++;
+  document.getElementById('qscore').textContent=`Score: ${score} / ${answered}`;
+  const el=document.getElementById('qexpl');
+  el.innerHTML=expl;
+  el.className='q-expl show';
+  const nb=document.getElementById('qnext');
+  nb.textContent=curQ<29?'Next Question →':'See My Results →';
+  nb.className='q-next show';
+}
+function nextQ(){
+  curQ++;
+  if(curQ>=30){showResults();}else{renderQ();}
+}
+function showResults(){
+  document.getElementById('qcard').style.display='none';
+  document.getElementById('qbar').style.width='100%';
+  document.getElementById('qprog').textContent='Quiz Complete!';
+  const pct=Math.round((score/30)*100);
+  document.getElementById('qscore').textContent=`Final Score: ${score}/30 (${pct}%)`;
+  document.getElementById('rscore').textContent=score;
+  document.getElementById('rpct').textContent=`${pct}% — ${pct>=72?'Passing threshold met ✅':'AWS passing score is ~72%'}`;
+  let msg,sub;
+  if(pct>=87){msg='🎯 Exam Ready!';sub='Excellent score. Your storage knowledge is well above the passing bar for SAA-C03.';}
+  else if(pct>=72){msg='💪 On Track to Pass!';sub='Good work! Review the questions you missed and focus on the S3 storage class and EBS type comparison tables.';}
+  else if(pct>=50){msg='📚 Good Progress — Keep Going!';sub='Read through the domain detail tabs carefully, especially the comparisons. Then retake for a higher score.';}
+  else{msg='🔄 More Study Time Needed';sub='Start with the S3 storage classes and EBS volume types comparisons — they cover many questions. Revisit and retake!';}
+  document.getElementById('rmsg').textContent=msg;
+  document.getElementById('rsub').textContent=sub;
+  document.getElementById('qresults').className='q-results show';
+}
+function restartQuiz(){
+  curQ=0;score=0;answered=0;
+  document.getElementById('qresults').className='q-results';
+  document.getElementById('qcard').style.display='';
+  renderQ();
+}
+renderQ();
+</script>
+</body>
+</html>

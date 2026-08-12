@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storage Deep Dive — SAA-C03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1220;
+    --bg-panel:#111C31;
+    --bg-panel-2:#0E1728;
+    --grid-line:rgba(255,255,255,0.06);
+    --text:#E8ECF1;
+    --text-muted:#8FA0B8;
+    --text-dim:#5D6C82;
+    --structural:#9B8CFF;
+    --security:#F0625C;
+    --resilience:#4FC3D9;
+    --performance:#7FD858;
+    --cost:#F0C24E;
+    --border:#20304E;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/100% 32px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/32px 100%,
+      var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:80px;
+  }
+  h1,h2,h3,.mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:var(--resilience);}
+
+  /* ---------- Header ---------- */
+  header{
+    padding:28px 18px 20px;
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg, rgba(155,140,255,0.07), transparent 70%);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--structural);
+    margin:0 0 8px;
+  }
+  h1{
+    font-size:clamp(24px,6vw,34px);
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  header p{
+    color:var(--text-muted);
+    max-width:640px;
+    margin:0;
+    font-size:14.5px;
+  }
+
+  /* ---------- Domain filter bar ---------- */
+  .filterbar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(11,18,32,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+    padding:10px 18px;
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+  }
+  .filterbar .hint{
+    display:none;
+  }
+  .fbtn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    border:1px solid var(--border);
+    background:var(--bg-panel);
+    color:var(--text-muted);
+    padding:8px 12px;
+    border-radius:20px;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:all .15s ease;
+    flex-shrink:0;
+  }
+  .fbtn[data-d="all"]{color:var(--text);}
+  .fbtn[data-d="security"]{border-color:rgba(240,98,92,.35);}
+  .fbtn[data-d="resilience"]{border-color:rgba(79,195,217,.35);}
+  .fbtn[data-d="performance"]{border-color:rgba(127,216,88,.35);}
+  .fbtn[data-d="cost"]{border-color:rgba(240,194,78,.35);}
+  .fbtn.active[data-d="security"]{background:var(--security);color:#1a0605;border-color:var(--security);}
+  .fbtn.active[data-d="resilience"]{background:var(--resilience);color:#04191d;border-color:var(--resilience);}
+  .fbtn.active[data-d="performance"]{background:var(--performance);color:#0b1a05;border-color:var(--performance);}
+  .fbtn.active[data-d="cost"]{background:var(--cost);color:#1e1502;border-color:var(--cost);}
+  .fbtn.active[data-d="all"]{background:var(--structural);color:#0d0920;border-color:var(--structural);}
+
+  main{max-width:820px;margin:0 auto;padding:0 18px;}
+
+  section{padding:34px 0;border-bottom:1px solid var(--border);}
+  section:last-of-type{border-bottom:none;}
+
+  .secnum{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--structural);
+    letter-spacing:.1em;
+  }
+  h2{font-size:21px;margin:4px 0 6px;}
+  .subtitle{color:var(--text-muted);font-size:13.5px;margin:0 0 20px;}
+
+  /* ---------- Decision tree ---------- */
+  .tree{display:flex;flex-direction:column;gap:0;}
+  .qbox{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-left:3px solid var(--structural);
+    border-radius:8px;
+    padding:14px 16px;
+    font-size:14.5px;
+  }
+  .qbox b{color:var(--text);}
+  .branch{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:10px;
+    padding:10px 0 10px 22px;
+    margin-left:8px;
+    border-left:1px dashed var(--border);
+    align-items:start;
+  }
+  .yn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:3px 8px;
+    border-radius:4px;
+    height:fit-content;
+    margin-top:2px;
+  }
+  .yn.yes{background:rgba(127,216,88,.15);color:var(--performance);}
+  .yn.no{background:rgba(240,98,92,.15);color:var(--security);}
+  .outcome{
+    background:var(--bg-panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:14px;
+  }
+  .outcome .label{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    color:var(--structural);
+    display:block;
+    margin-bottom:3px;
+    font-size:13px;
+  }
+
+  /* ---------- Service blocks ---------- */
+  .service{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px 18px 16px;
+    margin-bottom:18px;
+  }
+  .service-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:4px;
+  }
+  .service-head h3{margin:0;font-size:17px;}
+  .type-chip{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:2px 7px;
+  }
+  .service p.desc{color:var(--text-muted);font-size:13.5px;margin:2px 0 12px;}
+
+  ul.facts{list-style:none;margin:0;padding:0;}
+  .fact{
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+    font-size:13.8px;
+    padding:7px 8px;
+    border-radius:6px;
+    border-left:2px solid transparent;
+    transition:opacity .2s ease, background .2s ease;
+    margin-bottom:2px;
+  }
+  .fact .tags{display:flex;gap:4px;flex-shrink:0;margin-top:2px;}
+  .tag{
+    width:9px;height:9px;border-radius:2px;display:inline-block;
+  }
+  .tag.security{background:var(--security);}
+  .tag.resilience{background:var(--resilience);}
+  .tag.performance{background:var(--performance);}
+  .tag.cost{background:var(--cost);}
+  .fact-text b{color:var(--text);font-weight:600;}
+
+  body.filter-active .fact{opacity:.22;}
+  body.filter-active .fact.match{opacity:1;}
+  body.filter-security .fact.match{background:rgba(240,98,92,.08);border-left-color:var(--security);}
+  body.filter-resilience .fact.match{background:rgba(79,195,217,.08);border-left-color:var(--resilience);}
+  body.filter-performance .fact.match{background:rgba(127,216,88,.08);border-left-color:var(--performance);}
+  body.filter-cost .fact.match{background:rgba(240,194,78,.08);border-left-color:var(--cost);}
+
+  /* ---------- Tables ---------- */
+  .twrap{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--border);border-radius:8px;}
+  table{border-collapse:collapse;width:100%;min-width:560px;font-size:12.8px;}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top;}
+  th{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--structural);
+    background:var(--bg-panel-2);
+    white-space:nowrap;
+  }
+  tr:last-child td{border-bottom:none;}
+  td.hl{color:var(--text);font-weight:600;}
+
+  /* ---------- Trap callout ---------- */
+  .trap{
+    background:rgba(240,194,78,.07);
+    border:1px solid rgba(240,194,78,.3);
+    border-left:3px solid var(--cost);
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:13.3px;
+    margin-top:10px;
+  }
+  .trap b{color:var(--cost);font-family:'IBM Plex Mono',monospace;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;}
+
+  /* ---------- Master map ---------- */
+  .mapcell{font-size:12.5px;}
+  .mapcell .dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 6px;font-size:12px;color:var(--text-muted);}
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .legend .tag{width:9px;height:9px;}
+
+  footer{
+    text-align:center;
+    padding:26px 18px 10px;
+    color:var(--text-dim);
+    font-size:12px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">SAA-C03 · Topic 01</p>
+  <h1>Storage — Deep Dive</h1>
+  <p>Every AWS storage service, tagged by which exam domain it shows up in. Tap a domain below to isolate what matters for that lens — Security, Resilience, Performance, or Cost.</p>
+</header>
+
+<div class="filterbar" id="filterbar">
+  <button class="fbtn active" data-d="all">◆ All</button>
+  <button class="fbtn" data-d="security">■ Security</button>
+  <button class="fbtn" data-d="resilience">■ Resilience</button>
+  <button class="fbtn" data-d="performance">■ Performance</button>
+  <button class="fbtn" data-d="cost">■ Cost</button>
+</div>
+
+<main>
+
+  <!-- ================= DECISION TREE ================= -->
+  <section id="tree">
+    <span class="secnum">01 — ORIENTATION</span>
+    <h2>Object vs. Block vs. File</h2>
+    <p class="subtitle">The exam constantly disguises a storage-type question as a scenario. Run it through this tree first — it filters out 80% of wrong answers before you even think about services.</p>
+
+    <div class="tree">
+      <div class="qbox">Does the data need to be accessed by <b>multiple compute instances at once</b>, over a shared file system (POSIX/SMB)?</div>
+      <div class="branch">
+        <span class="yn yes">YES</span>
+        <div class="outcome"><span class="label">→ FILE STORAGE</span>Amazon EFS (Linux/NFS) or Amazon FSx (Windows/SMB, Lustre, NetApp). Mountable by many instances/AZs simultaneously.</div>
+      </div>
+      <div class="branch">
+        <span class="yn no">NO</span>
+        <div class="qbox" style="flex:1">Does it need to act like a <b>local disk</b> — low latency, attached to one (or a small cluster of) instance(s), e.g. a database volume or boot disk?</div>
+      </div>
+      <div class="branch">
+        <span class="yn yes">YES</span>
+        <div class="outcome"><span class="label">→ BLOCK STORAGE</span>Amazon EBS. AZ-bound, high IOPS, mounted to EC2 like a hard drive.</div>
+      </div>
+      <div class="branch">
+        <span class="yn no">NO — it's unstructured data accessed over HTTP(S), needs to scale infinitely</span>
+        <div class="outcome"><span class="label">→ OBJECT STORAGE</span>Amazon S3. Flat namespace, 11 nines durability, not bootable, accessed via API/URL not a file path.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= S3 ================= -->
+  <section>
+    <span class="secnum">02 — OBJECT STORAGE</span>
+    <h2>Amazon S3</h2>
+
+    <div class="service">
+      <div class="service-head"><h3>Core mechanics</h3><span class="type-chip">Object</span></div>
+      <ul class="facts">
+        <li class="fact" data-d="resilience"><span class="tags"><span class="tag resilience"></span></span><span class="fact-text"><b>11 nines durability</b> (99.999999999%) — objects auto-replicated across ≥3 AZs in a Region (Standard tiers).</span></li>
+        <li class="fact" data-d="resilience"><span class="tags"><span class="tag resilience"></span></span><span class="fact-text"><b>Versioning</b> keeps every write as a new version — protects against accidental overwrite/delete, pairs with MFA Delete.</span></li>
+        <li class="fact" data-d="resilience"><span class="tags"><span class="tag resilience"></span></span><span class="fact-text"><b>Cross-Region Replication (CRR)</b> / <b>Same-Region Replication (SRR)</b> — async copy to another bucket for DR or compliance.</span></li>
+        <li class="fact" data-d="performance"><span class="tags"><span class="tag performance"></span></span><span class="fact-text"><b>Multipart upload</b> for large objects (>100MB recommended); parallelizes and resumes on failure.</span></li>
+        <li class="fact" data-d="performance"><span class="tags"><span class="tag performance"></span></span><span class="fact-text"><b>S3 Transfer Acceleration</b> — routes uploads through CloudFront edge locations for long-distance speed-ups.</span></li>
+        <li class="fact" data-d="performance"><span class="tags"><span class="tag performance"></span></span><span class="fact-text"><b>Byte-range fetches</b> — parallel GETs of chunks of one object for faster/resumable downloads.</span></li>
+        <li class="fact" data-d="security"><span class="tags"><span class="tag security"></span></span><span class="fact-text"><b>Encryption</b>: SSE-S3 (AWS-owned key), SSE-KMS (auditable via CloudTrail, per-user key permissions), SSE-C (you supply the key), or client-side.</span></li>
+        <li class="fact" data-d="security"><span class="tags"><span class="tag security"></span></span><span class="fact-text"><b>Access control layers</b>: IAM policies (identity-based) → Bucket policies (resource-based) → ACLs (legacy, avoid) → <b>Block Public Access</b> (account/bucket-level override).</span></li>
+        <li class="fact" data-d="security"><span class="tags"><span class="tag security"></span></span><span class="fact-text"><b>S3 Object Lock</b> — WORM compliance (Governance or Compliance mode); pairs with versioning.</span></li>
+        <li class="fact" data-d="security"><span class="tags"><span class="tag security"></span></span><span class="fact-text"><b>Presigned URLs</b> — grant temporary, time-limited access without changing bucket policy.</span></li>
+        <li class="fact" data-d="security"><span class="tags"><span class="tag security"></span></span><span class="fact-text"><b>VPC Gateway Endpoint</b> for S3 — keeps traffic off the public internet from within a VPC.</span></li>
+        <li class="fact" data-d="cost"><span class="tags"><span class="tag cost"></span></span><span class="fact-text"><b>Lifecycle rules</b> auto-transition objects between classes, or expire them, based on age.</span></li>
+        <li class="fact" data-d="cost"><span class="tags"><span class="tag cost"></span></span><span class="fact-text"><b>Requester Pays</b> — shifts data transfer/request cost to whoever downloads, not the bucket owner.</span></li>
+      </ul>
+    </div>
+
+    <h3 style="font-size:15px;margin-bottom:6px;">Storage classes</h3>
+    <div class="twrap">
+      <table>
+        <tr><th>Class</th><th>AZs</th><th>Retrieval</th><th>Min. duration</th><th>Best for</th></tr>
+        <tr><td class="hl">Standard</td><td>≥3</td><td>Milliseconds</td><td>None</td><td>Frequently accessed, unpredictable pattern</td></tr>
+        <tr><td class="hl">Intelligent-Tiering</td><td>≥3</td><td>Milliseconds (auto-tiered)</td><td>None</td><td>Unknown/changing access patterns; auto cost optimization</td></tr>
+        <tr><td class="hl">Standard-IA</td><td>≥3</td><td>Milliseconds</td><td>30 days</td><td>Infrequent but rapid-access-when-needed (e.g. backups)</td></tr>
+        <tr><td class="hl">One Zone-IA</td><td>1</td><td>Milliseconds</td><td>30 days</td><td>Re-creatable infrequent data, single-AZ acceptable</td></tr>
+        <tr><td class="hl">Glacier Instant Retrieval</td><td>≥3</td><td>Milliseconds</td><td>90 days</td><td>Archive accessed once a quarter, needs instant read</td></tr>
+        <tr><td class="hl">Glacier Flexible Retrieval</td><td>≥3</td><td>Min–5 hrs (Expedited/Std/Bulk)</td><td>90 days</td><td>Archive, occasional retrieval, cost-sensitive</td></tr>
+        <tr><td class="hl">Glacier Deep Archive</td><td>≥3</td><td>12–48 hrs</td><td>180 days</td><td>Compliance archives, rarely if ever restored</td></tr>
+      </table>
+    </div>
+
+    <div class="trap"><b>Trap</b> — deleting/transitioning an object before its minimum storage duration ends still bills you for the remaining days. Moving fast-changing data to IA/Glacier to "save cost" can backfire if it gets re-accessed or deleted early.</div>
+  </section>
+
+  <!-- ================= EBS ================= -->
+  <section>
+    <span class="secnum">03 — BLOCK STORAGE</span>
+    <h2>Amazon EBS</h2>
+    <div class="service">
+      <div class="service-head"><h3>Core mechanics</h3><span class="type-chip">Block</span></div>
+      <ul class="facts">
+        <li class="fact" data-d="resilience"><span class="tags"><span class="tag resilience"></span></span><span class="fact-text">EBS volumes are <b>AZ-bound</b> — to move data to another AZ, take a <b>snapshot</b> (stored in S3, incremental) and restore it there.</span></li>
+        <li class="fact" data-d="resilience"><span class="tags"><span class="tag resilience"></span></span><span class="fact-text"><b>Multi-Attach</b> (io1/io2 only) lets one volume attach to multiple instances in the same AZ — for clustered apps managing concurrent writes themselves.</span></li>
+        <li class="fact" data-d="resilience"><span class="tags"><span class="tag resilience"></span></span><span class="fact-text">Snapshots back automated backup/DR strategies and AMI creation.</span></li>
+        <li class="fact" data-d="security"><span class="tags"><span class="tag security"></span></span><span class="fact-text">KMS-backed encryption; an <b>unencrypted volume can only be encrypted</b> via copying its snapshot to a new encrypted one.</span></li>
+        <li class="fact" data-d="performance"><span class="tags"><span class="tag performance"></span></span><span class="fact-text">Performance is defined by <b>IOPS + throughput</b>, independent of just "size" — this is the exam's favorite lever to test.</span></li>
+        <li class="fact" data-d="cost"><span class="tags"><span class="tag cost"></span></span><span class="fact-text">Choosing the wrong volume type (e.g. io2 for a dev/test log volume) is a classic cost-domain distractor.</span></li>
+      </ul>
+    </div>
+
+    <div class="twrap">
+      <table>
+        <tr><th>Type</th><th>Media</th><th>Max IOPS</th><th>Use case</th></tr>
+        <tr><td class="hl">gp3</td><td>SSD</td><td>16,000 (baseline 3,000, indep. of size)</td><td>Default choice — boot volumes, dev/test, most workloads</td></tr>
+        <tr><td class="hl">io2 / io2 Block Express</td><td>SSD</td><td>Up to 256,000</td><td>Mission-critical DBs (Oracle, SAP HANA), highest durability</td></tr>
+        <tr><td class="hl">st1</td><td>HDD</td><td>Throughput-optimized</td><td>Big data, log processing, streaming — sequential access</td></tr>
+        <tr><td class="hl">sc1</td><td>HDD</td><td>Lowest cost</td><td>Cold, infrequently accessed data</td></tr>
+      </table>
+    </div>
+    <div class="trap"><b>Trap</b> — "shared file system across multiple AZs" is never EBS, even with Multi-Attach (which is single-AZ, block-level, not a file system). That phrase = EFS.</div>
+  </section>
+
+  <!-- ================= EFS / FSx ================= -->
+  <section>
+    <span class="secnum">04 — FILE STORAGE</span>
+    <h2>Amazon EFS &amp; FSx</h2>
+
+    <div class="service">
+      <div class="service-head"><h3>Amazon EFS</h3><span class="type-chip">File · Linux/NFS</span></div>
+      <ul class="facts">
+        <li class="fact" data-d="resilience"><span class="tags"><span class="tag resilience"></span></span><span class="fact-text">Elastic, <b>multi-AZ by design</b> — mount concurrently from many EC2s across AZs, no snapshot-and-move needed like EBS.</span></li>
+        <li class="fact" data-d="performance"><span class="tags"><span class="tag performance"></span></span><span class="fact-text">Performance modes: <b>General Purpose</b> (default, lowest latency) vs <b>Max I/O</b> (higher throughput, higher latency, massive parallel workloads).</span></li>
+        <li class="fact" data-d="performance"><span class="tags"><span class="tag performance"></span></span><span class="fact-text">Throughput modes: <b>Bursting</b>, <b>Provisioned</b>, <b>Elastic</b> (auto-scales with workload).</span></li>
+        <li class="fact" data-d="cost"><span class="tags"><span class="tag cost"></span></span><span class="fact-text"><b>EFS-IA</b> storage class + lifecycle management moves untouched files to a cheaper tier automatically.</span></li>
+      </ul>
+    </div>
+
+    <div class="service">
+      <div class="service-head"><h3>Amazon FSx</h3><span class="type-chip">File · Windows/HPC/NAS</span></div>
+      <ul class="facts">
+        <li class="fact" data-d="performance"><span class="tags"><span class="tag performance"></span></span><span class="fact-text"><b>FSx for Windows File Server</b> — SMB protocol, native Active Directory integration for Windows workloads.</span></li>
+        <li class="fact" data-d="performance"><span class="tags"><span class="tag performance"></span></span><span class="fact-text"><b>FSx for Lustre</b> — high-performance computing / ML, tightly integrated with S3 as its data repository.</span></li>
+        <li class="fact" data-d="resilience"><span class="tags"><span class="tag resilience"></span></span><span class="fact-text"><b>FSx for NetApp ONTAP</b> — enterprise NAS migrations, needs ONTAP-specific replication/snapshot features.</span></li>
+      </ul>
+    </div>
+    <div class="trap"><b>Trap</b> — "Windows-based shared storage" → FSx, not EFS (EFS is Linux/NFS only). "ML training reading directly from S3 at high throughput" → FSx for Lustre.</div>
+  </section>
+
+  <!-- ================= Hybrid / Backup ================= -->
+  <section>
+    <span class="secnum">05 — HYBRID &amp; BACKUP</span>
+    <h2>Storage Gateway &amp; AWS Backup</h2>
+
+    <div class="service">
+      <div class="service-head"><h3>AWS Storage Gateway</h3><span class="type-chip">Hybrid</span></div>
+      <ul class="facts">
+        <li class="fact" data-d="performance cost"><span class="tags"><span class="tag performance"></span><span class="tag cost"></span></span><span class="fact-text"><b>File Gateway</b> — on-prem NFS/SMB access, backed by S3.</span></li>
+        <li class="fact" data-d="performance"><span class="tags"><span class="tag performance"></span></span><span class="fact-text"><b>Volume Gateway (cached)</b> — frequently used data cached on-prem, full dataset lives in S3.</span></li>
+        <li class="fact" data-d="resilience"><span class="tags"><span class="tag resilience"></span></span><span class="fact-text"><b>Volume Gateway (stored)</b> — full dataset stays on-prem, async backup/snapshot to S3 for DR.</span></li>
+        <li class="fact" data-d="cost"><span class="tags"><span class="tag cost"></span></span><span class="fact-text"><b>Tape Gateway</b> — virtual tape library; replaces physical tape backup infrastructure, big cost win for legacy backup shops.</span></li>
+      </ul>
+    </div>
+
+    <div class="service">
+      <div class="service-head"><h3>AWS Backup</h3><span class="type-chip">Managed</span></div>
+      <ul class="facts">
+        <li class="fact" data-d="resilience"><span class="tags"><span class="tag resilience"></span></span><span class="fact-text">Centralizes backup across EBS, RDS, DynamoDB, EFS, FSx, etc. — one policy engine instead of per-service scripts.</span></li>
+        <li class="fact" data-d="security"><span class="tags"><span class="tag security"></span></span><span class="fact-text">Enforces retention/compliance policies centrally — relevant when a question mentions audit or governance requirements.</span></li>
+        <li class="fact" data-d="cost"><span class="tags"><span class="tag cost"></span></span><span class="fact-text">Lifecycle rules move backups to cold storage automatically to control long-term retention cost.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= Master map ================= -->
+  <section>
+    <span class="secnum">06 — SUMMARY</span>
+    <h2>Master domain map</h2>
+    <p class="subtitle">The one thing to remember per service, per domain. Use this as your final scan the night before.</p>
+
+    <div class="legend">
+      <span><i class="tag security" style="width:9px;height:9px;display:inline-block;border-radius:2px;background:var(--security)"></i>Security</span>
+      <span><i class="tag resilience" style="width:9px;height:9px;display:inline-block;border-radius:2px;background:var(--resilience)"></i>Resilience</span>
+      <span><i class="tag performance" style="width:9px;height:9px;display:inline-block;border-radius:2px;background:var(--performance)"></i>Performance</span>
+      <span><i class="tag cost" style="width:9px;height:9px;display:inline-block;border-radius:2px;background:var(--cost)"></i>Cost</span>
+    </div>
+
+    <div class="twrap">
+      <table>
+        <tr><th>Service</th><th><span class="dot" style="background:var(--security)"></span>Security</th><th><span class="dot" style="background:var(--resilience)"></span>Resilience</th><th><span class="dot" style="background:var(--performance)"></span>Performance</th><th><span class="dot" style="background:var(--cost)"></span>Cost</th></tr>
+        <tr><td class="hl">S3</td><td class="mapcell">SSE-KMS, bucket policy, Object Lock</td><td class="mapcell">11 nines, CRR/SRR, versioning</td><td class="mapcell">Transfer Acceleration, multipart</td><td class="mapcell">Lifecycle → IA/Glacier tiers</td></tr>
+        <tr><td class="hl">EBS</td><td class="mapcell">KMS via snapshot re-encrypt</td><td class="mapcell">Snapshots (cross-AZ recovery)</td><td class="mapcell">gp3/io2 IOPS tuning</td><td class="mapcell">Right-size volume type (gp3 vs io2)</td></tr>
+        <tr><td class="hl">EFS</td><td class="mapcell">IAM + POSIX permissions</td><td class="mapcell">Native multi-AZ</td><td class="mapcell">Max I/O / Elastic throughput</td><td class="mapcell">EFS-IA lifecycle</td></tr>
+        <tr><td class="hl">FSx</td><td class="mapcell">AD integration (Windows)</td><td class="mapcell">ONTAP snapshot/replication</td><td class="mapcell">Lustre + S3 for HPC/ML</td><td class="mapcell">Pay-for-throughput provisioning</td></tr>
+        <tr><td class="hl">Storage Gateway</td><td class="mapcell">Encrypted in transit to S3</td><td class="mapcell">Stored volume async backup</td><td class="mapcell">Cached volume for hot data</td><td class="mapcell">Tape Gateway replaces physical tape</td></tr>
+        <tr><td class="hl">AWS Backup</td><td class="mapcell">Central compliance policy</td><td class="mapcell">Cross-service backup orchestration</td><td class="mapcell">—</td><td class="mapcell">Auto-tier backups to cold storage</td></tr>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>SAA-C03 · Storage Deep Dive · next up: Compute</footer>
+
+<script>
+  const buttons = document.querySelectorAll('.fbtn');
+  const facts = document.querySelectorAll('.fact');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const domain = btn.dataset.d;
+      const alreadyActive = btn.classList.contains('active');
+
+      buttons.forEach(b => b.classList.remove('active'));
+
+      if (domain === 'all' || alreadyActive) {
+        document.body.className = '';
+        document.querySelector('[data-d="all"]').classList.add('active');
+        facts.forEach(f => f.classList.remove('match'));
+        return;
+      }
+
+      btn.classList.add('active');
+      document.body.className = 'filter-active filter-' + domain;
+      facts.forEach(f => {
+        const domains = (f.dataset.d || '').split(' ');
+        f.classList.toggle('match', domains.includes(domain));
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
